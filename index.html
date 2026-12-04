@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Organize study subjects, review flashcards, and practice for the GRE.">
+<title>Study Fieldnotes</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#1a2824;background:#f3f6f2;--green:#173d32;--mint:#dff4be;--line:#d5dfd7;--muted:#50625a}
+*{box-sizing:border-box}body{margin:0}button,textarea{font:inherit}button{cursor:pointer}button:focus-visible,textarea:focus-visible{outline:3px solid #557b35;outline-offset:4px}
+header{background:#fff;border-bottom:1px solid var(--line)}.bar,main,footer{max-width:1120px;margin:auto;padding-inline:28px}.bar{min-height:72px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:800;letter-spacing:-.04em;font-size:1.25rem;display:flex;gap:10px;align-items:center}.mark{background:var(--green);color:var(--mint);display:grid;place-items:center;width:34px;height:34px;border-radius:10px}.nav{display:flex;gap:6px}.nav button{background:none;border:0;color:var(--muted);border-radius:9px;padding:9px 13px;font-size:.9rem}.nav [aria-current=page]{background:#e6eee8;color:var(--green);font-weight:700}
+main{padding-block:35px 48px}.hero{background:var(--green);color:white;min-height:290px;padding:36px 42px;border-radius:22px;display:flex;align-items:center;position:relative;overflow:hidden}.hero-content{position:relative;z-index:1;max-width:510px}.eyebrow{color:var(--mint);font-size:.875rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase}.hero h1{font-family:Georgia,serif;line-height:1.01;font-weight:500;font-size:clamp(2.6rem,6vw,4.4rem);letter-spacing:-.05em;margin:12px 0}.hero p{color:#d6e8dd;max-width:410px;line-height:1.55}.art{position:absolute;right:30px;width:37%;height:100%;background:repeating-radial-gradient(ellipse at 58% 62%,transparent 0 19px,#bfe6a645 20px 21px,transparent 22px 34px);transform:rotate(-23deg);mask-image:radial-gradient(ellipse,#000 20%,transparent 73%);pointer-events:none}
+.primary,.secondary{border:1px solid transparent;border-radius:10px;padding:11px 16px;font-weight:750}.primary{color:#173327;background:var(--mint)}.secondary{background:#fff;border-color:var(--line);color:var(--green)}button:disabled{cursor:default;opacity:.55}.section-title{margin:32px 0 14px;letter-spacing:-.035em;font-size:1.45rem}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}.card{color:inherit;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px}.card:hover,.choice:hover:not(:disabled){border-color:#607f66}.card strong{font-size:1.18rem}.card span:not(.icon),.muted,footer{color:var(--muted)}.icon{display:grid;place-items:center;width:38px;height:38px;border-radius:10px;background:#e8efd9;color:var(--green);font-weight:800}.card:nth-child(2) .icon{background:#e2edfa}.card:nth-child(3) .icon{background:#f4e7dd}.stat{display:block;font-size:1.85rem;font-weight:800;margin-bottom:4px}.panel{max-width:800px;margin:16px 0}.panel h1{margin-top:0}.prompt{font-size:1.2rem;line-height:1.55;white-space:pre-line}.choices{display:grid;gap:9px;margin:18px 0}.choice{background:white;border:1px solid var(--line);border-radius:9px;padding:12px;text-align:left;color:inherit}.choice[aria-pressed=true]{border-color:var(--green);background:#e9f1ea}.choice.good{background:#e3f3d8;border-color:#6d8b5b;opacity:1}.choice.wrong{background:#fbe5df;border-color:#a66255;opacity:1}.feedback{background:#edf3e9;padding:14px;border-radius:9px;margin:16px 0;line-height:1.5}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.55}textarea{width:100%;min-height:210px;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical}footer{padding-bottom:28px;font-size:.85rem}details{margin-top:20px}summary{cursor:pointer;font-weight:700}
+@media(max-width:620px){.bar,main,footer{padding-inline:16px}.bar{flex-wrap:wrap;padding-block:10px;gap:8px}.hero{padding:27px 22px}.art{right:0;width:60%}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);gap:7px}.stats .card{padding:10px;font-size:.85rem}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true">G</span>GRE Fieldnotes</div><nav class="nav" aria-label="Main navigation"><button data-view="home">Study</button><button data-view="review">Review</button><button data-view="progress">Progress</button></nav><button class="secondary theme-toggle" type="button">Dark mode</button></div></header>
+<main id="app"></main>
+<footer>Original GRE-style practice · Study history and drafts are saved in this browser.</footer>
+<script>
+const quant = [
+["Algebra","If 3(2x − 5) = 4x + 9, what is x?",["6","8","12","24"],2,"Expand to get 6x − 15 = 4x + 9. Subtract 4x and add 15 to get 2x = 24."],
+["Percent change","A price rises by 20%, then falls by 20% of the new price. What is the net change?",["4% decrease","No change","4% increase","8% decrease"],0,"Multiply the original price by 1.20 × 0.80 = 0.96. The final price is 96% of the original."],
+["Rates","Pump A fills a tank in 6 hours and pump B fills it in 3 hours. How long do they take together?",["1 hour","2 hours","3 hours","4.5 hours"],1,"Their combined rate is 1/6 + 1/3 = 1/2 tank per hour, so the tank fills in 2 hours."],
+["Quantitative comparison","x is a negative integer.\nQuantity A: x²\nQuantity B: −x",["Quantity A is greater","Quantity B is greater","The quantities are equal","The relationship cannot be determined"],3,"At x = −1 both quantities equal 1. At x = −2, Quantity A is 4 and Quantity B is 2."],
+["Geometry","A circle has circumference 10π. What is its area?",["10π","20π","25π","100π"],2,"Since 2πr = 10π, the radius is 5. The area is πr² = 25π."],
+["Statistics","The mean of five numbers is 18. Four of them sum to 69. What is the fifth number?",["18","19","20","21"],3,"The five numbers sum to 5 × 18 = 90. The missing number is 90 − 69 = 21."],
+["Probability","A bag contains 3 red and 2 blue marbles. Two are drawn without replacement. What is the probability that both are red?",["1/5","3/10","2/5","9/25"],1,"Multiply the chance of red on the first draw, 3/5, by 2/4 on the second draw. The result is 3/10."],
+["Numeric entry","Two positive integers have a product of 84 and differ by 5. What is the smaller integer?",[],7,"The factor pair 7 and 12 produces 84 and differs by 5."]
+];
+const verbal = [
+["Text completion","Although the report’s opening pages were dense, its summary was remarkably ____.",["lucid","evasive","redundant","tangential"],0,"Although signals contrast. Lucid means clear and is the strongest contrast with dense."],
+["Text completion","The curator was reluctant to ____ the painting to a particular artist because its provenance was uncertain.",["ascribe","exhibit","reproduce","restore"],0,"To ascribe a work to an artist is to attribute it to that person. Uncertain provenance makes attribution difficult."],
+["Reading comprehension","In a study, wildflowers near roadside lamps bloomed earlier than those in dark areas. The authors note that the lit sites were also slightly warmer.\nWhy do the authors mention temperature?",["To rule out a seasonal effect","To propose another possible cause","To show the lamps had no effect","To explain how the sites were selected"],1,"The temperature difference could account for the earlier blooming, so the study cannot isolate light as the cause."],
+["Sentence equivalence","Select two words that complete the sentence with similar meanings.\nHer comments were so ____ that the committee could not determine whether she supported the proposal.",["equivocal","emphatic","ambiguous","unanimous","critical","reassuring"],[0,2],"Equivocal and ambiguous both describe language open to more than one interpretation."],
+["Text completion","Rather than resolving the dispute, the new evidence ____ it by raising questions neither side could answer.",["settled","trivialized","complicated","anticipated"],2,"The new questions make the dispute harder to resolve. Complicated fits both the contrast and the reason that follows."],
+["Reading comprehension","Urban planners often judge shade programs by the number of trees planted. A recent analysis instead measured canopy over sidewalks and found little improvement on the hottest walking routes.\nWhat does the passage suggest about counting planted trees?",["It measures sidewalk temperatures directly","It can miss whether pedestrians gain shade","It generally overstates tree survival","It works only on hot walking routes"],1,"The planting count does not capture the location of shade, which is what matters to pedestrians on the hottest routes."],
+["Sentence equivalence","Select two words that complete the sentence with similar meanings.\nThe reviewer found the explanation ____: each step followed naturally from the one before it.",["speculative","coherent","cursory","logical","ornate","tentative"],[1,3],"Coherent and logical both fit an explanation with a clear, consistent progression."],
+["Text completion","The biographer avoids presenting the early letters as a ____ account of the writer’s life, noting the years for which no correspondence survives.",["fragmentary","comprehensive","tentative","private"],1,"The missing years show why the letters cannot serve as a comprehensive, or complete, account."]
+];
+quant.push(
+ ["Algebra","If x + y = 11 and x − y = 3, what is xy?",["18","24","28","32"],2,"Adding the equations gives x = 7. Substitution gives y = 4, so xy = 28."],
+ ["Ratios","A jar contains red and green beads in a ratio of 3 to 5. If it holds 72 beads, how many are green?",["27","40","45","48"],2,"One ratio part is 72 ÷ 8 = 9 beads. The green beads account for five parts, or 45."],
+ ["Number properties","What is the remainder when 7³ is divided by 5?",["0","1","2","3"],3,"7³ is 343, which is 3 more than the multiple 340."],
+ ["Geometry","A right triangle has legs of length 9 and 12. What is its perimeter?",["29","33","36","42"],2,"The hypotenuse is √(81 + 144) = 15. The perimeter is 9 + 12 + 15 = 36."],
+ ["Statistics","The data set is 2, 4, 7, 7, 10, 12. What is the median?",["6","7","8","9"],1,"The median of six ordered values is the average of the third and fourth values, both 7."],
+ ["Exponents","If 2^x × 4 = 64, what is x?",["2","3","4","5"],2,"Divide by 4 to get 2^x = 16 = 2^4."],
+ ["Quantitative comparison","n is a positive integer greater than 1.\nQuantity A: n²\nQuantity B: 2n",["Quantity A is greater","Quantity B is greater","The quantities are equal","The relationship cannot be determined"],3,"At n = 2 the quantities are equal. At n = 3, 9 is greater than 6."],
+ ["Probability","A fair six-sided die is rolled twice. What is the probability of rolling at least one six?",["1/6","1/3","11/36","25/36"],2,"Subtract the probability of no sixes from 1. The result is 1 − (5/6)² = 11/36."]
+);
+verbal.push(
+ ["Text completion","Because the findings had yet to be independently replicated, the researcher described her conclusion as ____.",["definitive","provisional","irrelevant","inevitable"],1,"Provisional means subject to revision, which fits a claim still awaiting replication."],
+ ["Text completion","The museum hoped its free admission policy would ____ access for visitors who could not afford the previous fee.",["restrict","record","broaden","presume"],2,"Removing a price barrier broadens access."],
+ ["Reading comprehension","A school introduced later start times. Average attendance improved, but the same year the district added bus routes.\nWhat limits the conclusion that the schedule caused the improvement?",["Attendance was measured in two places","The start times did not change","Bus access changed at the same time","The buses served the same students"],2,"Added routes could have improved attendance independently of the schedule change."],
+ ["Sentence equivalence","Select two words.\nThe editor praised the essay for being ____: it made its case clearly in very few words.",["concise","ornate","tentative","succinct","ambiguous","repetitive"],[0,3],"Concise and succinct both describe clear expression in few words."],
+ ["Text completion","The panel valued her ____ because she openly acknowledged weaknesses in her own proposal.",["candor","reticence","indifference","impatience"],0,"Candor means openness and frankness, consistent with admitting weaknesses."],
+ ["Reading comprehension","A company attributed falling waste to a packaging change. A review found that waste fell mainly at facilities that had also introduced staff training.\nWhich interpretation is best supported?",["Packaging had no effect","Training may have contributed","Waste fell at every facility","The review measured training costs"],1,"The timing and location of the declines suggest training could have played a role."],
+ ["Sentence equivalence","Select two words.\nThe evidence was too ____ to support a confident conclusion.",["abundant","precise","scant","decisive","meager","conclusive"],[2,4],"Scant and meager both describe evidence available in insufficient quantity."],
+ ["Text completion","What appeared to be a ____ disagreement about wording turned out to reflect a deep difference in policy goals.",["fundamental","permanent","minor","public"],2,"Minor creates the intended contrast with a deep difference in goals."]
+);
+function shuffled(items){
+ const order=[...items];
+ for(let i=order.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [order[i],order[j]]=[order[j],order[i]];
+ }
+ return order;
+}
+
+const comparison=["Quantity A is greater","Quantity B is greater","The quantities are equal","The relationship cannot be determined"];
+function choicesFor(topic,prompt,result,alternatives,explanation){
+ const options=shuffled([result,...alternatives].map(String));
+ return [topic,prompt,options,options.indexOf(String(result)),explanation];
+}
+const makeQuant=Array.from({length:30},(_,i)=>{
+ const n=i+5, x=i+2, a=3+i%5, b=i+7, c=4+i%7;
+ const revenue=4*n+3*b;
+ return [
+  ["Arithmetic","A store discounts a $"+(20*n)+" item by 15%. Enter the discounted price in dollars.",[],17*n,"Multiply the original price by 0.85 to get $"+17*n+"."],
+  ["Arithmetic","When "+(a*n+1)+" is divided by "+n+", what is the remainder?",[],1,a+" × "+n+" = "+(a*n)+", leaving 1."],
+  choicesFor("Algebra","Solve "+a+"(x + "+b+") = "+(a+b)+"x "+(a*b-b*x<0?"− ":"+ ")+Math.abs(a*b-b*x)+".",x,[x-1,x+1,x+2],"Expand the left side and isolate x to get "+b+"x = "+b*x+"."),
+  choicesFor("Algebra","A line passes through (1, "+n+") and (4, "+(n+3*a)+"). What is its slope?",a,[a-1,a+1,a*3],"Divide the rise, "+3*a+", by the run, 3."),
+  choicesFor("Geometry","A rectangular box is "+n+" cm long, "+a+" cm wide, and "+c+" cm high. What is its volume in cubic centimeters?",n*a*c,[n*a,n*a*c+2,n*a*c+6],"Multiply length, width, and height."),
+  choicesFor("Geometry","An isosceles triangle has a vertex angle of "+(40+i*2)+"°. What is the measure of each base angle?",70-i,[69-i,71-i,72-i],"Subtract the vertex angle from 180° and divide the result by 2."),
+  ["Data Analysis","A booth sold "+n+" tickets at $4 each and "+b+" tickets at $3 each. Enter its total ticket revenue in dollars.",[],revenue,"Revenue is 4 × "+n+" + 3 × "+b+" = "+revenue+"."],
+  ["Data Analysis","The mean of "+a+" numbers is "+n+". If a new number, "+(n+a+1)+", is added, what is the new mean?",[],n+1,"The new total is "+(a+1)+" × "+(n+1)+", and there are "+(a+1)+" numbers."],
+  ["Quantitative Comparison","n = "+n+".\nQuantity A: n² − (n − 1)²\nQuantity B: "+(2*n+i%3-2),comparison,[0,2,1][i%3],"Expanding Quantity A gives 2n − 1, or "+(2*n-1)+"."],
+  ["Multiple-select arithmetic","Select all integers divisible by "+n+".",[""+(2*n),""+(3*n+1),""+(4*n),""+(5*n-1),""+(6*n+1)],[0,2],(2*n)+" and "+(4*n)+" are the only exact multiples of "+n+" listed."],
+  choicesFor("Data Analysis","The first "+n+" values in a sorted list of "+(2*n+1)+" values are 3, the next is 5, and the remaining values are 9. What is the median?",5,[3,7,9],"The middle entry is the "+(n+1)+"th value, which is 5."),
+  choicesFor("Algebra","Two positive numbers have a sum of "+(2*n+a)+" and a difference of "+a+". What is their product?",n*(n+a),[n*(n+a)-n,n*(n+a)+n,n*(n+a)+a],"The numbers are "+n+" and "+(n+a)+". Multiply them to get "+n*(n+a)+".")
+ ];
+}).flat();
+quant.push(...makeQuant);
+const csMath=[
+ ["Logic","What is the contrapositive of P → Q?",["Q → P","¬P → ¬Q","¬Q → ¬P","P ∧ Q"],2,"The contrapositive negates both sides and reverses the direction of implication."],
+ ["Proofs","What must the inductive step establish to prove a claim for every integer n ≥ 0?",["P(k) implies P(k + 1) for every k ≥ 0","P(1) is false","P(0) implies P(10)","P(k + 1) implies P(k)"],0,"The base case starts the chain. The inductive step propagates truth from k to k + 1."],
+ ["Graph theory","A tree has 17 vertices. How many edges does it have?",[],16,"A tree with n vertices has n − 1 edges."],
+ ["Recurrences","If T(n) = 2T(n/2) + n and T(1) = 1, what is its asymptotic growth?",["Θ(log n)","Θ(n)","Θ(n log n)","Θ(n²)"],2,"Each level costs Θ(n), and the recursion has Θ(log n) levels."],
+ ["Numerical methods","For a continuous function with opposite signs at the ends of an interval, which method repeatedly halves the interval while preserving a sign change?",["Gaussian elimination","Bisection","Gradient ascent","Back substitution"],1,"Bisection chooses the half that retains opposite signs, which guarantees a root by continuity."],
+ ["Calculus","At a differentiable function's interior local minimum, what must be true of its derivative?",["It equals 0","It is negative","It is positive","It is undefined"],0,"At an interior local extremum, differentiability implies a zero derivative."]
+];
+for(let i=0;i<20;i++){
+ const n=i+3;
+ csMath.push(
+  ["Modular arithmetic","What is "+(n*n+2)+" modulo "+n+"?",[],2,n+"² is divisible by "+n+", leaving remainder 2."],
+  ["Combinatorics","How many unordered pairs can you choose from "+n+" distinct nodes?",[],n*(n-1)/2,"There are "+n+" × "+(n-1)+" ordered pairs. Divide by two to remove duplicate orderings."],
+  ["Linear algebra","Find the dot product of ("+n+", 2) and (3, −1).",[],3*n-2,"Multiply matching coordinates and add: "+n+" × 3 + 2 × (−1)."],
+  ["Calculus","For f(x) = x² + "+n+"x, enter f′(2).",[],n+4,"The derivative is 2x + "+n+"; substitute x = 2."],
+  ["Probability","A random integer is chosen uniformly from 1 through "+(n*4)+". What percent of choices are multiples of "+n+"? Round to one decimal place.",[],Math.round(1000/n)/10,"There are 4 favorable outcomes out of "+(4*n)+". Convert the fraction to a percentage and round."],
+  ["Linear algebra","A 2 × 2 matrix has rows ("+n+", 3) and (2, 5). What is its determinant?",[],5*n-6,"Use ad − bc: "+n+" × 5 − 3 × 2."]
+ );
+}
+
+const trackQuizzes={
+ "CompTIA A+ Core 1":[
+ ["Networking","A laptop connects to Wi-Fi and can reach local devices, but only that laptop fails to reach external sites by name. It can reach a known external IP address. What should the technician check first?",["DNS configuration","Battery health","Screen brightness","Drive encryption"],0,"Internet routing works by IP. The failure occurs during name resolution, so inspect the configured DNS service."],
+ ["Hardware","A new desktop starts, but its memory count is lower than expected after a RAM upgrade. What is the best first step?",["Reinstall the operating system","Reseat the modules and check slot placement against the motherboard documentation","Replace the network adapter","Erase the system drive"],1,"Check physical seating and supported slot configuration before replacing parts or changing software."],
+ ["Mobile devices","A phone charges over USB but never offers a file-transfer option when connected to a known-good computer. What should you try first?",["A USB cable rated for data transfer","A new Wi-Fi router","A factory reset","An external monitor"],0,"Some USB cables carry power only. Test with a known-good cable that supports data."],
+ ["Cloud and virtualization","A team wants to deploy its application without managing the server operating system. Which model fits best?",["IaaS","PaaS","A local hypervisor","RAID"],1,"With platform as a service, the provider manages the underlying platform while the team deploys its application."],
+ ["Troubleshooting","A laser printer smears toner that rubs off after the page exits. Which component is most likely failing?",["Fuser","Paper tray","Network adapter","Output bin"],0,"The fuser bonds toner to the paper with heat and pressure."]
+ ],
+ "CompTIA A+ Core 2":[
+ ["Operating systems","After a driver update, a Windows system fails to start normally. Which mode is appropriate for loading a minimal set of drivers?",["Safe Mode","Airplane mode","Sleep mode","Presentation mode"],0,"Safe Mode loads a minimal configuration for diagnosing driver or startup problems."],
+ ["Security","A departing contractor’s account is still active. What change best prevents further use while preserving audit records?",["Disable the account and revoke active sessions","Delete the audit logs","Rename the account","Remove the desktop shortcut"],0,"Disabling access and revoking sessions preserves account history while ending access."],
+ ["Software troubleshooting","An application works in a newly created user profile but crashes in the original one. Which explanation is most likely?",["Profile-specific settings or data are damaged","The monitor cable is loose","The processor is unsupported","The network port is physically broken"],0,"A reproducible difference between profiles points toward per-user state."],
+ ["Operational procedures","A technician schedules a system change that may interrupt service. What should be prepared before the maintenance window?",["A rollback plan and validation steps","A password shared in chat","A permanent deletion of all prior backups","An untracked production update"],0,"A rollback plan restores service if problems arise, and validation steps establish whether the change succeeded."],
+ ["Operating systems","A support technician wants to see which running process is consuming most of a Windows device's CPU. Which tool should they open first?",["Task Manager","Disk Management","Character Map","Device Manager"],0,"Task Manager displays live CPU usage by process."]
+ ],
+ "Cybersecurity":[
+ ["Detection","An employee reports an unexpected MFA approval prompt. What should they do first?",["Deny the prompt and report it through the approved channel","Approve it and change the password later","Forward the prompt to a coworker for approval","Ignore it for a week"],0,"An unexpected approval request may signal an attempted account takeover. Deny it and report it promptly."],
+ ["Resilience","Which action provides the strongest evidence that a backup supports recovery?",["A successful test restore with data integrity checks","A screenshot of the backup menu","An email saying backups are enabled","A list of filenames on the source disk"],0,"A test restore measures whether recovery actually works and whether restored data is usable."]
+ ],
+ "Research Concepts":[
+ ["Study design","A team compares outcomes from volunteers who chose a treatment with those who declined it. What is the central threat to causal interpretation?",["The groups may differ systematically before treatment","The groups must have identical outcomes","No outcome can be measured","The difference is necessarily a placebo effect"],0,"Self-selection can create differences in baseline factors that independently affect the outcome."],
+ ["Measurement","A checklist measures the same incorrect value each time. Which interpretation fits best?",["High reliability and low validity","Low reliability and high validity","High reliability and high validity","Low reliability and low validity"],0,"The measure is repeatable but fails to capture the intended value accurately."],
+ ["Sampling","A survey about public transportation is sent only to current train riders. Why might its results misrepresent all residents?",["Residents who do not ride the train are excluded","The sample necessarily includes too many observations","The questions cannot be answered numerically","Random assignment was used"],0,"The sampling frame leaves out non-riders, whose views may differ."]
+ ]
+};
+
+const subjectDrills={
+"Python":[
+["Collections","items = [2, 4, 6, 8]\nWhat is items[-2]?","6","4","8","2","Negative indices count backward from the end. Index −2 addresses the second-to-last element."],
+["Collections","a = [1, 2]; b = a; b.append(3)\nWhat is a?","[1, 2, 3]","[1, 2]","[3]","[[1, 2], 3]","Assignment shares the list object. Appending through b changes the object a also references."],
+["Functions","Which function signature avoids sharing a mutable default list across calls?","def f(items=None):","def f(items=[]):","def f(items=list()):","def f(items=[None]):","Default arguments are evaluated when the function is defined. With None, the function can create a fresh list inside."],
+["Control flow","What does continue inside a for loop do?","Skips to the next iteration","Exits the loop","Restarts from the first item","Returns from the function","continue skips the rest of the current iteration."],
+["Exceptions","Which exception does int('abc') raise?","ValueError","TypeError","KeyError","IndexError","The argument type is acceptable, but its contents cannot represent an integer."],
+["Testing","Which test best catches an off-by-one error in code that grants access at age 18?","Test ages 17, 18, and 19","Test ages 40 and 50","Only test age 18","Test an unrelated output","Values immediately below, at, and above the cutoff exercise the boundary."],
+["Files","Why use with open(path) as file?","It closes the file when leaving the block","It always opens in binary mode","It prevents every read error","It loads the whole file into memory","The context manager handles cleanup, including when the block raises an exception."],
+["Generators","What happens when you call a function containing yield?","You get a generator object without running its body yet","The function returns a complete list","Every yield executes immediately","The return value is always None","The generator executes as iteration asks it for values."]
+],
+"SQL":[
+["Joins","Which join keeps customers with zero orders when customers appears on the left?","LEFT JOIN","INNER JOIN","CROSS JOIN","SELF JOIN","A left join retains every left-side row. Order fields are NULL when no match exists."],
+["Aggregation","Which clause filters for departments with AVG(salary) > 50000?","HAVING","WHERE","ORDER BY","DISTINCT","HAVING can evaluate aggregate expressions after groups are formed."],
+["NULL","How do you test whether closed_at is missing?","closed_at IS NULL","closed_at = NULL","closed_at <> NULL","closed_at IN (NULL)","Comparisons using = with NULL evaluate to unknown. IS NULL explicitly tests missingness."],
+["Window functions","Which expression ranks orders by amount separately for each customer?","RANK() OVER (PARTITION BY customer_id ORDER BY amount DESC)","RANK() OVER (ORDER BY amount DESC)","RANK() OVER (PARTITION BY amount ORDER BY customer_id)","COUNT(*) OVER (ORDER BY amount DESC)","PARTITION BY restarts ranking per customer. Ordering by descending amount ranks the largest first."],
+["Transactions","Two balance changes must either both succeed or both be undone. What should wrap them?","A transaction","A view","A GROUP BY clause","An index","A transaction groups changes into one unit of work that can commit or roll back."],
+["Indexes","What trade-off does adding an index typically introduce?","Faster eligible reads and more work for writes","Faster writes and no extra storage","Enforced ordering for every query result","Automatic elimination of duplicates","The database maintains the index as data changes, consuming storage and write work."],
+["Grouping","What does COUNT(email) count?","Rows with a non-NULL email","Distinct email addresses","All rows including NULL emails","Only email strings containing @","COUNT(column) counts non-NULL values. DISTINCT or a validation predicate would be separate."],
+["Data modeling","Which column constraint checks that an order's customer_id refers to an existing customer?","Foreign key","Default value","CHECK on order total","Unique constraint on order_id","A foreign key enforces the relationship to a referenced table key."]
+],
+"Statistics":[
+["Study design","Which design best supports comparing treatments while reducing confounding?","Randomly assign participants to treatment groups","Let participants choose their treatment","Select only participants who improved","Compare the most recent outcome with the largest historical outcome","Random assignment reduces systematic differences in baseline factors between groups."],
+["Inference","What typically happens to a confidence interval's width if sample size increases and other inputs stay fixed?","It narrows","It widens","It stays fixed","It necessarily moves to zero","Sampling uncertainty generally falls as sample size grows."],
+["Hypothesis testing","Which event is a Type I error?","Rejecting a true null hypothesis","Failing to reject a false null hypothesis","Rejecting a false null hypothesis","Correctly retaining a true null hypothesis","Type I error is a false positive under the null."],
+["Regression","A residual is calculated as which quantity?","Observed value minus fitted value","Fitted value minus the predictor","Mean outcome minus the predictor","Slope times the fitted value","A residual measures the signed vertical gap from a fitted value to its observation."],
+["Bias","A voluntary survey about long work hours mainly attracts people with very strong views. What is the main concern?","Self-selection bias","Rounding error","Multicollinearity","Low instrument sensitivity","The decision to respond may depend on the opinion the survey is trying to measure."],
+["Prediction","Why evaluate a predictive model on data excluded from training?","To estimate performance on unseen cases","To increase the training sample size","To guarantee unbiased coefficients","To eliminate all missing values","Separate evaluation avoids rewarding the model for fitting cases it already saw."],
+["Distributions","Which statistic is generally less affected by a single very large outlier?","Median","Mean","Range","Maximum","The median depends on the middle position, whereas the other choices respond more directly to extreme values."],
+["Probability","If A and B are independent, which identity holds?","P(A and B) = P(A)P(B)","P(A and B) = P(A) + P(B)","P(A given B) = 0","P(A or B) = 1","Independence allows the probability of the intersection to factor."]
+],
+"Data Structures & Algorithms":[
+["Graphs","Which algorithm finds the shortest path by edge count in an unweighted graph?","Breadth-first search","Depth-first search","Selection sort","Binary search","BFS explores vertices in layers of increasing distance from the start."],
+["Arrays","Why is inserting at index zero in a contiguous dynamic array usually linear time?","Existing elements must be shifted","The array must be sorted first","Every item must be hashed","The index is invalid","Insertion at the front shifts each following element one position."],
+["Trees","Which traversal visits a binary search tree's keys in sorted order?","In-order","Preorder","Postorder","Level order","In-order traversal visits the left subtree, node, and right subtree in that order."],
+["Heaps","What is a min-heap useful for?","Repeatedly extracting the smallest pending item","Searching any arbitrary key in constant time","Keeping every item in fully sorted array order","Counting every distinct key automatically","A min-heap provides direct access to its smallest item and efficient insertion and removal."],
+["Sorting","What does stable sorting preserve?","The original relative order of ties","Each element's original index","The original list length only for integers","The order of unequal keys","A stable sort keeps elements with equal sort keys in their original order."],
+["Dynamic programming","Which feature suggests memoization could speed up recursion?","The same subproblem is recomputed repeatedly","Every recursive call uses unique inputs","The output must be streamed once","The function has no base case","Memoization caches solutions for overlapping subproblems."],
+["Hashing","What is a hash collision?","Different keys map to the same hash value","A key is inserted twice with the same value","Two arrays have the same length","A sorted collection has duplicates","A finite hash range can assign the same output to distinct inputs."],
+["Complexity","What does amortized constant-time append describe for a dynamic array?","Total append cost grows linearly over many appends","Every individual append costs the same","Resizing never occurs","Appending always allocates a new array","Occasional expensive resizes are spread across many cheap appends."]
+],
+"Git":[
+["Working tree","Which command shows staged and unstaged file status?","git status","git log","git tag","git remote","git status summarizes the working tree and index."],
+["Diffs","Which command shows changes already staged for the next commit?","git diff --staged","git diff","git branch","git show HEAD","git diff --staged compares the index with HEAD."],
+["History","Which command creates a new commit that undoes an earlier commit on a shared branch?","git revert","git diff","git blame","git fetch","Revert records an inverse change as a new commit."],
+["Remotes","Which operation downloads remote refs without integrating them into the current branch?","git fetch","git merge","git commit","git add","Fetch updates remote-tracking information independently of integration."],
+["Branches","What does HEAD normally point to on a checked-out branch?","The current branch","The remote tracking branch","The oldest commit","The staging area","HEAD usually refers to the current local branch, which points to its tip commit."],
+["Conflicts","What should you do after manually resolving a conflicted file during a merge?","Stage the resolved file","Immediately delete both branches","Run git fetch to finish the merge","Edit the remote URL","Staging records the resolution in the index before finishing the merge."],
+["Ignoring files","What does adding an already tracked file to .gitignore do on its own?","It remains tracked","It is removed from all commits","It is immediately deleted locally","It becomes a branch","Ignore rules primarily affect untracked files."],
+["History","What does git log --oneline show?","A compact list of commits","Only modified untracked files","A list of repository URLs","The contents of the staging area","The option presents one abbreviated line per commit."]
+],
+"Data Visualization":[
+["Chart choice","Which plot best shows how a numerical measurement is distributed?","Histogram","Pie chart","Network graph","Stacked icon grid","Histogram bins summarize how frequently values occur across intervals."],
+["Chart choice","Which chart best compares raw counts across unrelated categories?","Bar chart","Scatterplot","Map with no geographic data","Dual-axis line chart","Aligned bars make category counts easy to compare."],
+["Time series","Which chart best shows daily fluctuations over a month?","Line chart with date on the horizontal axis","Pie chart of every day","Unordered category bars","Word cloud of dates","A chronological line chart preserves time order and shows changes in level."],
+["Scales","Why should bar charts ordinarily start their numeric axis at zero?","Bar length represents magnitude","A zero baseline always removes noise","It guarantees a normal distribution","It sorts the categories automatically","Truncating the baseline changes displayed bar lengths and can exaggerate their relative differences."],
+["Accessibility","How can you distinguish groups for readers who have difficulty separating colors?","Use labels or shapes in addition to color","Use more similar hues","Remove all group labels","Encode all groups with red and green only","Redundant encodings let readers identify groups without relying on color."],
+["Uncertainty","What should accompany an interval drawn around a point estimate?","A label explaining what the interval represents","A second unrelated vertical axis","A legend with no values","A guarantee that every future result falls inside","Confidence intervals, prediction intervals, and other ranges have different interpretations."],
+["Distributions","Which plot shows a median and quartiles without showing every observation?","Box plot","Pie chart","Choropleth","Network diagram","A box plot summarizes the distribution using quartiles and a median line."],
+["Rates","Why use cases per 100,000 when comparing regions with different populations?","It normalizes counts by population","It makes every region have the same total","It eliminates uncertainty","It proves geography caused the cases","Rates put regions of different sizes on a common denominator."]
+],
+"Writing":[
+["Argument","Which thesis makes a specific, defensible claim?","The city should extend bus service to late shifts because current routes end before many workers leave.","This paper is about transportation.","Transportation can be interesting.","There are many possible opinions about buses.","The strongest thesis states a specific position and gives a reason the essay can support."],
+["Revision","A paragraph offers two unrelated reasons for a claim. What revision is most likely to improve it?","Split it into two paragraphs with distinct topic sentences","Add a longer opening sentence","Remove all transitions","Repeat the thesis twice","Each paragraph can develop one reason and show its relationship to the thesis."],
+["Evidence","Which source best supports a claim about changes in local bus ridership last year?","Dated ridership records from the local transit agency","An undated editorial about road design","A national map of rail lines","A friend's prediction about next year","The local records directly match the place, time, and metric of the claim."],
+["Counterarguments","How should a writer handle a credible objection?","State it fairly and explain where the evidence addresses it","Describe only its weakest version","Suppress the evidence behind it","Switch topics without responding","Fairly representing the objection lets readers evaluate the response."],
+["Clarity","Which revision identifies who took the action?","The review board rejected the proposal.","The proposal was rejected.","The rejection took place.","It had been rejected.","Naming the review board resolves the ambiguity created by the other constructions."],
+["Synthesis","What makes a literature review a synthesis?","It groups sources around findings, disagreements, or methods","It paraphrases each source in isolation","It lists citations alphabetically in the body","It selects the longest quotation from each source","Synthesis describes relationships among sources and what they collectively establish."],
+["Transitions","Which transition signals a contrast with the preceding sentence?","However","Similarly","For example","Therefore","However introduces a qualification or contrast."],
+["Editing","What should a writer verify before quoting a statistic?","Its original source, denominator, and time period","Only the font size","Whether it has an even number of digits","Whether an unrelated article uses the same number","Source and measurement context determine what the statistic can support."]
+],
+"Cybersecurity":[
+["Access control","Which policy reduces the impact of a compromised ordinary user account?","Give the account only the permissions required for its work","Make all accounts administrators","Share a single administrator account","Disable audit logging","Least privilege limits what a compromised identity can access."],
+["Incident response","A workstation is suspected of spreading malware. What is the immediate defensive priority under the response procedure?","Contain the spread while preserving available evidence","Delete every related log","Reconnect it to more networks","Wait to see if all other devices are affected","Containment limits damage. Preserving evidence supports investigation and recovery."],
+["Data protection","What does full-disk encryption primarily protect against on a powered-off stolen laptop?","Reading data from the removed or offline drive","Every phishing message","Accidental deletion while signed in","Any misuse by an authorized user","Encryption at rest protects offline data when the attacker lacks the decryption key."],
+["Detection","What makes a useful authentication alert?","Context such as account, result, time, and usual behavior","A timestamp with no account or event","The number of pixels on a screen","An alert that fires for every successful event","Context helps analysts decide whether an event is unusual and what to investigate."],
+["Resilience","What does an offline backup help protect against?","An incident that affects systems and backups reachable from production","Every hardware failure on every backup copy","Incorrect access control in all live systems","A missing password manager","Keeping a backup outside normal production access reduces shared exposure."],
+["Network defense","What is a primary benefit of network segmentation?","Limiting communication paths between different groups of devices","Automatically encrypting every file","Guaranteeing that endpoints are patched","Eliminating the need for identity checks","Segmentation lets defenders restrict traffic between trust zones."],
+["Risk","Which action exemplifies risk mitigation?","Adding MFA to reduce account takeover likelihood","Accepting the risk without change","Transferring costs through insurance","Ending the activity that creates the risk","Mitigation reduces likelihood or impact while continuing the activity."],
+["Data integrity","Which security goal is most directly threatened by unauthorized changes to an audit log?","Integrity","Availability","Usability","Compression","Integrity concerns the accuracy and trustworthiness of data."]
+],
+"Research Concepts":[
+["Causality","Which feature makes reverse causation particularly hard to rule out?","Exposure and outcome were measured at the same time","Exposure was assigned randomly before outcomes","The study replicated a randomized experiment","The report lists a sampling frame","Simultaneous measurement can leave the temporal direction unclear."],
+["Validity","Who is external validity concerned with?","People or settings beyond the study sample","Only the software used for statistics","Only the researchers who designed the study","The file format of the dataset","External validity concerns applying results to other populations, settings, or times."],
+["Research design","What is the main purpose of preregistering an analysis plan?","To distinguish planned tests from exploratory choices after seeing results","To guarantee statistically significant results","To prevent all measurement errors","To remove the need to share methods","Preregistration records intended analyses before outcomes can influence them."],
+["Measurement","Two reviewers score the same interviews independently. What assesses their consistency?","Inter-rater agreement","Response rate","Sampling fraction","Treatment effect","Inter-rater agreement measures how consistently reviewers classify or rate the same items."],
+["Bias","More severely ill patients are more likely to receive a treatment and more likely to have poor outcomes. What is severity doing?","Potentially confounding the treatment comparison","Randomly assigning treatment","Protecting the study from bias","Increasing the treatment effect by definition","Severity can influence treatment selection and independently affect the outcome."],
+["Interpretation","Which result answers how large an observed difference is?","An effect size in interpretable units","The sample size alone","A binary significant/not significant label","The number of authors","An effect size quantifies the magnitude of a difference or association."],
+["Evidence","What strengthens confidence that a finding generalizes?","Independent replication in relevant settings","Repeating the same calculation on the same sample","Removing outcomes that disagree","Reporting only the most favorable subgroup","Independent studies can test whether results hold beyond the original sample and design."],
+["Qualitative methods","What is an audit trail useful for in qualitative analysis?","Documenting coding decisions and how conclusions were reached","Selecting a p-value threshold","Guaranteeing random assignment","Estimating a population mean","An audit trail makes analytical decisions traceable."]
+],
+"CompTIA A+ Core 1":[
+["Hardware","Which storage device typically has no moving parts?","SSD","Hard disk drive","Optical disc drive","Tape drive","Solid-state storage uses flash memory without mechanical drive components."],
+["Networking","A desktop can reach nearby devices but has no route to another network. Which setting should you check?","Default gateway","Screen resolution","Printer tray","Keyboard layout","The default gateway routes traffic addressed outside the local subnet."],
+["Networking","Which service normally leases an IP address automatically?","DHCP","DNS","NTP","SMTP","DHCP supplies IP configuration to clients for a lease period."],
+["Hardware","A desktop shuts down under load and reports high CPU temperature. What should you inspect first?","Cooling fan operation and heatsink mounting","Monitor brightness","Browser cache","Date format","A cooling fault can cause thermal shutdown during sustained load."],
+["Mobile devices","A laptop battery is visibly swollen. What should the technician do?","Power down and follow safe battery handling procedures","Puncture it to vent pressure","Keep charging it to test capacity","Press it flat before reinstalling","A swollen battery can be hazardous and should be isolated and handled under approved procedures."],
+["Virtualization","What separates a guest operating system from the host hardware in a virtual machine?","The hypervisor","A print spooler","A DNS resolver","A file extension","The hypervisor provides virtual hardware and manages access to physical resources."],
+["Displays","Which LCD-related symptom suggests a visibility or backlight issue when the image is faintly visible?","The display shows a faint image when lit externally","The computer reports an incorrect default gateway","The keyboard repeats a character","The disk frees more storage","A faint intact image suggests the panel produces an image but lacks normal illumination."],
+["Printers","A shared printer prints a local test page successfully but receives no jobs from clients. What should you check next?","Network access and print queue configuration","Replace the fuser first","Replace every ink cartridge","Increase CPU fan speed","A successful local page points away from the print engine and toward job delivery."]
+],
+"CompTIA A+ Core 2":[
+["Operating systems","Which Windows tool shows startup, application, and system event records?","Event Viewer","Paint","Disk Cleanup","Character Map","Event Viewer provides categorized event logs for diagnosis."],
+["Security","Which setting prevents an unattended desktop from remaining available to passersby?","Automatic screen lock","A shared local administrator password","Disabled OS updates","An open guest account","An automatic lock requires authentication when the user returns."],
+["Troubleshooting","An issue began just after installing a device driver. What is a sensible reversible test?","Roll back to the previous supported driver","Format the workstation immediately","Replace the monitor regardless of symptoms","Delete all user documents","Rolling back tests whether the change caused the issue while preserving data."],
+["Procedures","What should be confirmed before replacing a drive that holds user data?","Backup and restore requirements","Desktop theme","Window size","Keyboard repeat speed","Protecting the data before servicing storage reduces the chance of permanent loss."],
+["Operating systems","Which Windows utility checks volume file-system integrity?","chkdsk","ipconfig","hostname","whoami","chkdsk inspects the file system and can report or repair supported inconsistencies."],
+["Security","Why should a technician use a standard account for routine tasks?","It limits the impact of mistakes and malicious software","It guarantees faster network speeds","It prevents disks from filling","It disables every software update","Standard accounts have fewer system-wide privileges."],
+["Procedures","Which information belongs in a completed support ticket?","Symptoms, steps taken, resolution, and verification","Customer passwords","Unrelated personal records","Only the technician's first name","A support record should make the issue and resolution traceable without exposing credentials."],
+["Software troubleshooting","A service fails after an update and its log identifies a missing dependency. What is the best next step?","Verify and repair the dependency using the supported procedure","Delete the user profile","Replace the network cable","Change the display resolution","The logged error points to the dependency, so verify and address it first."]
+]};
+for(const [subject,records] of Object.entries(subjectDrills)){
+ const bank=trackQuizzes[subject]??=[];
+ bank.push(...records.map(([topic,prompt,right,a,b,c,explanation])=>choicesFor(topic,prompt,right,[a,b,c],explanation)));
+ trackQuizzes[subject]=bank;
+}
+
+const drillContexts=["campus library","clinic","warehouse","school","community center","design studio","museum","regional office","bookstore","university lab","transit office","repair shop","sports club","theater","newsroom","food bank","small hotel","research institute","local retailer","city department"];
+for(let i=0;i<60;i++){
+ const n=i+3, m=i%7+2, k=i%5+2;
+ trackQuizzes.Python.push(
+  choicesFor("Collections","values = ["+n+", "+(n+1)+", "+(n+2)+", "+(n+3)+", "+(n+4)+"]\nWhat does values[1:4:2] return?","["+(n+1)+", "+(n+3)+"]",["["+n+", "+(n+2)+"]","["+(n+1)+", "+(n+2)+"]","["+(n+1)+", "+(n+3)+", "+(n+4)+"]"],"The start index is 1, the stop index 4 is excluded, and the step is 2. The result comes from indices 1 and 3."),
+  choicesFor("Control flow","What is sum(x for x in range("+n+", "+(n+6)+") if x % 3 == 0)?",Array.from({length:6},(_,j)=>n+j).filter(x=>x%3===0).reduce((a,b)=>a+b,0),[2*n-1,2*n+12,6*n+15],"Select the two multiples of 3 in the six values from "+n+" through "+(n+5)+", then add them."),
+  choicesFor("Dictionaries","counts = {'a': "+n+"}\ncounts['b'] = counts.get('b', "+m+") + "+k+"\nWhat is counts['b']?",m+k,[m,m+k+1,n+m+k],"get uses the provided default because the key is absent. The assignment stores that default plus "+k+"."),
+  choicesFor("Functions","def adjust(x, step="+m+"):\n    return x * 2 + step\n\nWhat does adjust("+n+", step="+(m+1)+") return?",2*n+m+1,[2*n+m,2*n+m+2,2*n],"The explicit step overrides the default. Double x and add "+(m+1)+".")
+ );
+ trackQuizzes.SQL.push(
+  choicesFor("Aggregation","A sales table has "+(n+10)+" rows. "+m+" rows have a NULL discount. What does SELECT COUNT(discount) FROM sales return?",n+10-m,[n+10,n+10-m-1,m+n+11],"COUNT(discount) excludes the "+m+" NULL values."),
+  choicesFor("Joins","A LEFT JOIN matches one customer to "+n+" orders, a second customer to "+m+" orders, and a third customer to zero orders. How many rows does the join return?",n+m+1,[n+m,n+m+2,3],"The join returns one row per match and one NULL-extended row for the unmatched customer."),
+  choicesFor("Grouping","A transactions table records category A on "+n+" rows and category B on "+m+" rows. How many rows does SELECT category, COUNT(*) FROM transactions GROUP BY category return?",2,[1,n,n+m],"Grouping emits one result row for each distinct category."),
+  choicesFor("Window functions","DENSE_RANK() orders four scores descending: "+(n+5)+", "+(n+5)+", "+(n+2)+", "+n+". What rank does the lowest score receive?",3,[1,2,4],"Ties share rank 1. Dense ranks have no gaps, so the remaining ranks are 2 and 3.")
+ );
+ trackQuizzes.Statistics.push(
+  choicesFor("Descriptive statistics","What is the mean of "+n+", "+(n+2)+", "+(n+6)+", and "+(n+8)+"?",n+4,[n+2,n+5,n+8],"Their sum is "+(4*n+16)+". Divide it by four."),
+  choicesFor("Regression","A model predicts "+n+" units. The observed value is "+(n+m)+" units. What is the residual?",m,[-m,n+m,n+m+1],"Subtract the predicted value from the observed value."),
+  choicesFor("Sampling","A batch has "+(5*n)+" records, of which "+n+" meet a criterion. One record is chosen uniformly. What is the probability it meets the criterion?","20%",["5%","25%","80%"],"Divide the favorable count "+n+" by the total "+(5*n)+"."),
+  choicesFor("Inference","A sample mean is "+n+" and its reported margin of error is "+m+". What is the upper endpoint of the interval?",n+m,[n+2*m,n-m,n+1+m],"Add the reported margin of error to the estimate.")
+ );
+ trackQuizzes["Data Structures & Algorithms"].push(
+  choicesFor("Complexity","A loop visits every pair (i, j) with 0 ≤ i < "+n+" and 0 ≤ j < "+m+". How many pairs does it visit?",n*m,[n,n*m+1,n*m+m],"Each of the "+n+" choices for i is paired with "+m+" choices for j."),
+  choicesFor("Queues","A FIFO queue receives jobs 1 through "+n+" in order. The first "+(n-2)+" jobs are removed. Which job is next?",n-1,[n-2,n,n+1],"FIFO removes items in arrival order. The next job is numbered "+(n-1)+"."),
+  choicesFor("Search","A successful search inspects the final item of an unsorted array of "+n+" elements using a left-to-right linear scan. How many items are checked?",n,[n-1,n+1,Math.floor(n/2)],"A linear scan checks every earlier item and then the final target."),
+  choicesFor("Trees","A complete binary tree has all levels filled, with root at depth 0 and deepest nodes at depth "+k+". How many leaves does it have? The root label is "+n+".",2**k,[2**k-1,2**(k+1)-1,2**k+1],"All leaves are on the last level. Level "+k+" has 2^"+k+" nodes. Labels do not affect the count.")
+ );
+ trackQuizzes.Math??=[];
+ trackQuizzes.Math.push(
+  choicesFor("Algebra","Solve "+m+"x + "+n+" = "+(m*k+n)+".",k,[k-1,k+1,k+2],"Subtract "+n+", then divide by "+m+"."),
+  choicesFor("Functions","If f(x) = x² + "+m+", find f("+n+").",n*n+m,[n*n,n*n-m,n*n+2*m],"Square the input and add the constant."),
+  choicesFor("Geometry","A rectangle has sides "+n+" and "+m+". What is its perimeter?",2*(n+m),[n+m,2*(n+m)+1,2*(n+m)+m],"Add length and width, then double the sum."),
+  choicesFor("Fractions","Reduce "+(n*m)+"/"+(n*(m+1))+" to lowest terms.",m+"/"+(m+1),[(m-1)+"/"+m,(m+1)+"/"+m,m+"/"+(m+2)],"Cancel the common factor "+n+". Consecutive integers have no common factor greater than 1.")
+ );
+ trackQuizzes["Data Visualization"].push(
+  choicesFor("Rates","District A has "+n+" reports among "+(n*100)+" residents. District B has "+m+" reports among "+(m*50)+" residents. What should a chart of reports per 100 residents show?","A: 1, B: 2","A: 2, B: 1|A: 1, B: 1|A: 2, B: 2".split("|"),"Divide each count by its population and multiply by 100."),
+  choicesFor("Uncertainty","A chart shows an estimate of "+n+" with an interval extending "+m+" units either way. What are the plotted endpoints?",(n-m)+" and "+(n+m),[(n-2*m)+" and "+n,n+" and "+(n+2*m),(n-1)+" and "+(n+1)],"Subtract and add the interval's half-width."),
+  choicesFor("Scales","A bar for a value of "+(n+2*m)+" is shown against a truncated baseline of "+n+". What vertical length does that bar encode in axis units?",2*m,[m,n+2*m,n+2*m+1],"The drawn length is the value minus the displayed baseline.")
+ );
+}
+for(const [index,place] of drillContexts.entries()){
+ const repo=["documentation","billing","inventory","scheduling","analytics"][index%5];
+ const measure=["wait time","reading accuracy","processing delay","response rate","error count"][index%5];
+ trackQuizzes.Git.push(
+  choicesFor("Diffs","In the "+place+"'s "+repo+" repository, you staged a fix and then edited the same file again. Which command shows just the edit made after staging?","git diff",["git diff --cached","git log --oneline","git branch"],"git diff compares the working tree to the index. It reports the later edit, while --cached shows what is staged."),
+  choicesFor("History","The "+place+"'s "+repo+" branch contains a published commit that introduced a regression. Which command records a new inverse commit?","git revert",["git fetch","git status","git add"],"Revert adds a commit that undoes a selected change while preserving shared history."),
+  choicesFor("Remotes","The "+place+" wants the latest remote references for "+repo+" before reviewing differences, without integrating changes. What should you run?","git fetch",["git commit","git merge","git diff --staged"],"Fetch downloads and updates remote-tracking refs without merging them into your branch."),
+  choicesFor("Branches","In the "+place+" repository, you want to merge a "+repo+" branch that descends directly from the current tip. What does a successful fast-forward do?","Moves the current branch reference to the newer tip",["Creates an unrelated repository","Rewrites all commits on both branches","Copies only the last changed file"],"When the current tip is an ancestor, Git can update the reference without a merge commit.")
+ );
+ trackQuizzes.Writing.push(
+  choicesFor("Evidence","A proposal claims a new process reduced "+measure+" at a "+place+". Which evidence best tests the specific claim?","Comparable measurements at that site before and after the change",["Testimonials about an unrelated site","An undated industry forecast","The proposal's title"],"Comparable observations directly address the metric and setting. Other changes over time may still affect causal interpretation."),
+  choicesFor("Argument","Which sentence makes a testable claim about "+measure+" at a "+place+"?","The trial reduced median "+measure+" during the pilot month.",["The trial was pretty good.","Progress has many aspects.","This report is about a "+place+"."],"The first statement identifies an outcome and period against which evidence can be checked."),
+  choicesFor("Revision","An article on the "+place+" gives a percentage change in "+measure+" but never states what was measured. Which revision improves interpretability?","Define the measure and state the baseline and time window",["Add extra adjectives to the percentage","Delete the source date","Move the claim into the title unchanged"],"A metric definition, baseline, and measurement period establish what the percentage means.")
+ );
+ trackQuizzes.Cybersecurity.push(
+  choicesFor("Access control","A contractor at a "+place+" must read the "+repo+" records for one week. Which access design is most appropriate?","Time-limited read-only access to the required records",["Permanent administrator access","A shared administrator password","Access to every project folder"],"Limit permissions and duration to the documented need."),
+  choicesFor("Detection","The "+place+" receives reports of strange approvals in its "+repo+" system. Which first review best establishes whether the events happened?","Compare relevant application and identity logs by time and account",["Discard identity logs","Review unrelated printer logs only","Disable recordkeeping"],"Correlating account and application events helps verify what occurred without changing evidence."),
+  choicesFor("Resilience","A "+place+" plans to recover "+repo+" records after disruption. Which exercise best validates the plan?","Restore representative data to a controlled environment and verify it",["Assume a completed backup is sufficient","Check only the wallpaper on the backup server","Measure office bandwidth once"],"A controlled restoration verifies usability and can expose missing dependencies.")
+ );
+ trackQuizzes["Research Concepts"].push(
+  choicesFor("Research design","A "+place+" lets staff choose whether to use a new "+repo+" system, then compares "+measure+" between groups. What would strengthen the design for causal inference?","Assign eligible staff randomly where feasible",["Study only people who chose the system","Drop the comparison group","Measure only participants who improved"],"Random assignment can reduce systematic baseline differences between groups."),
+  choicesFor("Measurement","Researchers compare "+measure+" across shifts at a "+place+". What makes the measure replicable?","An explicit definition of the measured events, time window, and recording rules",["Using a different definition on every shift","Providing only an overall adjective","Changing the measure after every surprising observation"],"A consistent operational definition tells researchers how to measure the same concept."),
+  choicesFor("Sampling","A study of a "+place+" surveys only users of the "+repo+" system and then makes claims about all staff. What should a reviewer flag?","The sample excludes staff who do not use the system",["The study used too many systems","The results must be randomized","The measure cannot have units"],"Coverage of the target population is incomplete, which can limit generalization.")
+ );
+ trackQuizzes["CompTIA A+ Core 1"].push(
+  choicesFor("Networking","At a "+place+", a newly connected workstation has an IPv4 link-local address and cannot reach other networks. Which service should the technician check first if addresses are assigned automatically?","DHCP",["DNS","SMTP","NTP"],"A self-assigned link-local address often means the device did not obtain a DHCP lease."),
+  choicesFor("Printers","The "+place+" printer produces a clear test page at the device, but jobs from one workstation never appear. What should the technician check first?","The affected workstation's printer queue and connection",["Replace the fuser","Replace all toner","Disassemble the printer's paper feed"],"The test page verifies the local print path. Start with the affected workstation's ability to send jobs."),
+  choicesFor("Hardware","A "+place+" upgrades a workstation with a second RAM module. It starts but reports only the original capacity. What should the technician verify?","Module seating, compatibility, and recommended slot placement",["Default gateway","Print queue order","Browser cookies"],"Check the physical installation and system-supported memory configuration before replacing parts.")
+ );
+ trackQuizzes["CompTIA A+ Core 2"].push(
+  choicesFor("Operating systems","A technician at a "+place+" wants to review errors logged when the "+repo+" application crashed on Windows. Which tool is the best starting point?","Event Viewer",["Calculator","Character Map","System tray clock"],"Event Viewer exposes application and system events recorded around the crash."),
+  choicesFor("Troubleshooting","The "+repo+" app on a "+place+" workstation works in a clean Windows profile. What should the technician investigate next?","Settings and cached data in the affected profile",["The building's wiring immediately","The computer's CPU temperature regardless of symptoms","Keyboard firmware for all devices"],"Working in a clean profile suggests the issue is tied to settings or data belonging to the affected user."),
+  choicesFor("Procedures","The "+place+" is preparing to replace the drive holding "+repo+" records. Which action should precede the replacement?","Verify the backup and document restore and validation steps",["Delete the only backup","Erase the drive before checking ownership","Close the ticket before work starts"],"A verified backup and restoration plan protect user data and allow the technician to validate the work.")
+ );
+}
+
+
+const banks={quant,verbal,cs:csMath,...trackQuizzes};
+const labels={quant:"Quantitative Reasoning",verbal:"Verbal Reasoning",cs:"Computer Science Math",...Object.fromEntries(Object.keys(trackQuizzes).map(name=>[name,name]))};
+const prompts=["Universities should require students to take courses outside their major. Discuss the extent to which you agree or disagree, and explain the reasoning behind your position.","Cities should prioritize improving public transportation over expanding roads. Discuss the extent to which you agree or disagree, including circumstances that might change your position.","The best way to teach a new skill is to let learners make their own mistakes. Discuss the extent to which you agree or disagree, and consider a challenge to your position."];
+const vocabulary=[
+["The instructions were so ____ that two technicians reached opposite conclusions about the required setting.","ambiguous","precise","explicit","unanimous","Ambiguous wording permits more than one interpretation."],
+["The survey omitted anyone without internet access, so the analyst warned that its conclusions might be ____ to online users.","limited","contradictory","equivalent","irrelevant","The sample restriction limits whom the result describes."],
+["Newly released receipts ____ the auditor’s account by independently confirming the dates of the payments.","corroborated","repudiated","obscured","predated","Independent evidence that confirms an account corroborates it."],
+["The flood warning was ____ by residents who assumed the river would remain within its banks.","discounted","verified","enforced","broadcast","The residents minimized the warning's importance because they expected no flood."],
+["The engineer’s endorsement was ____: she supported the plan only if the bridge remained closed during testing.","conditional","unqualified","spontaneous","hostile","The closure was a condition attached to the endorsement."],
+["The committee found the proposal ____ because it gave neither a timetable nor an estimate of costs.","incomplete","extravagant","unanimous","candid","The absence of two basic planning details makes the proposal incomplete."],
+["The botanist’s careful notes helped ____ two nearly identical species by documenting a consistent difference in leaf shape.","distinguish","combine","invalidate","rename","Consistent differences help tell similar species apart."],
+["The policy’s stated aim was to ____ applications, but the added paperwork made the process slower.","streamline","delay","duplicate","postpone","The unexpected delay contrasts with an aim of simplifying or speeding the process."],
+["Early reviews drew sweeping conclusions from a narrow sample. The later report was more ____ about generalizing its results.","circumspect","dogmatic","dismissive","impulsive","Circumspect means cautious and attentive to possible limits."],
+["The organization’s finances were ____ until it posted itemized spending reports for public review.","opaque","transparent","predictable","modest","Opaque describes information difficult to see or understand."],
+["The spokesperson refused to make an unqualified promise, favoring a more ____ statement about the project’s timeline.","tentative","categorical","extraneous","dogmatic","A tentative statement leaves room for revision and avoids an unconditional commitment."],
+["The researchers regarded the anomaly as ____: despite several attempts, they could not reproduce it.","elusive","routine","inevitable","pervasive","An elusive result is difficult to observe or reproduce reliably."],
+["The guide tries to ____ the distinction by presenting borderline cases rather than only obvious examples.","clarify","abolish","neglect","imitate","Carefully chosen borderline examples can make a distinction clearer."],
+["Because the carpenter repaired the original frame instead of replacing it, the restoration was unusually ____ of the building’s early construction.","respectful","dismissive","ignorant","independent","Preserving the frame shows regard for the original construction."],
+["The increase was ____, confined to the few weeks after the festival rather than sustained throughout the year.","transient","cumulative","permanent","gradual","Transient means short-lived, fitting an increase that ended after a few weeks."],
+["The editor found the anecdote engaging but ____ to the paper’s central claim about housing supply.","tangential","essential","decisive","integral","The story can be interesting while only loosely related to the claim."],
+["The official response was ____: it acknowledged the complaint while carefully avoiding any discussion of responsibility.","evasive","forthright","comprehensive","explicit","An evasive response avoids addressing the central issue."],
+["The opposing reports were difficult to ____ because they used different definitions of the same outcome.","reconcile","circulate","imitate","simplify","Reconciling the reports requires explaining why their conclusions differ."]
+];
+verbal.push(...vocabulary.map(([prompt,right,a,b,c,why])=>choicesFor("Text completion",prompt,right,[a,b,c],why)));
+const issueStatements=[
+ "Schools should give students more control over what they study.",
+ "The value of a new technology depends more on how people use it than on its design.",
+ "Public institutions should prioritize access when making decisions about new programs.",
+ "Employers should evaluate workers primarily on results rather than on hours worked.",
+ "A society benefits when its leaders publicly acknowledge uncertainty.",
+ "Education should emphasize broad knowledge before specialized skills.",
+ "Governments should invest more in preventing problems than in responding to them.",
+ "Museums should make as much of their collections publicly accessible as possible.",
+ "Communities should prioritize preserving existing buildings over constructing new ones.",
+ "The most useful scientific questions often arise from practical problems.",
+ "People learn more from disagreement when they are expected to explain their reasoning.",
+ "Institutions should reward collaboration as much as individual accomplishment.",
+ "Cities should give residents more direct influence over budgeting decisions.",
+ "Learning to evaluate evidence is more important than memorizing facts.",
+ "Organizations should favor decisions that are easy to reverse when evidence is incomplete.",
+ "Public funding for research should give greater weight to projects with benefits that are difficult to measure."
+];
+prompts.push(...issueStatements.map(statement=>statement+" Discuss the extent to which you agree or disagree, using examples and considering circumstances that could qualify your position."));
+
+let history=[], drafts={};
+try{history=JSON.parse(localStorage.getItem("fieldnotes-history")||"[]");drafts=JSON.parse(localStorage.getItem("fieldnotes-drafts")||"{}")}catch{}
+const app=document.getElementById("app");
+let mode, queue, position, selected, checked, practiceTopic="", writingIndex=0;
+const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+function save(key,value){try{localStorage.setItem("fieldnotes-"+key,JSON.stringify(value));return true}catch{return false}}
+function nav(page){
+ document.querySelectorAll("[data-view]").forEach(b=>{if(b.dataset.view===page)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+}
+function stats(){
+ const right=history.filter(a=>a.correct).length;
+ return '<div class="grid stats"><div class="card"><span class="stat">'+history.length+'</span><span>Attempts</span></div><div class="card"><span class="stat">'+right+'</span><span>Correct</span></div><div class="card"><span class="stat">'+(history.length?Math.round(100*right/history.length)+"%":"—")+'</span><span>Accuracy</span></div></div>';
+}
+function home(){
+ nav("home");
+ app.innerHTML='<section class="hero"><div class="art" aria-hidden="true"></div><div class="hero-content"><div class="eyebrow">GRE study desk</div><h1>Make time<br>for practice.</h1><p>Work through GRE-style questions, learn from your answers, and build a study routine.</p><button class="primary" data-start="mixed">Start mixed practice</button></div></section><h2 class="section-title">Choose a study mode</h2><div class="grid"><button class="card" data-start="quant"><span class="icon" aria-hidden="true">∑</span><strong>Quantitative</strong><span>Algebra, geometry, rates, and data</span></button><button class="card" data-start="verbal"><span class="icon" aria-hidden="true">Aa</span><strong>Verbal</strong><span>Reading, text completion, and equivalence</span></button><button class="card" data-view="writing"><span class="icon" aria-hidden="true">✎</span><strong>Analytical Writing</strong><span>Draft a response to an issue prompt</span></button></div><p><a href="https://www.ets.org/gre/test-takers/general-test/prepare/powerprep.html" target="_blank" rel="noopener">Official ETS POWERPREP tests</a></p><h2 class="section-title">Your progress</h2>'+stats();
+}
+function start(kind,topic=""){
+ mode=kind;position=0;practiceTopic=topic;
+ const missed=new Map(history.map(a=>[a.section+":"+a.index,a]));
+ queue=kind==="missed"?[...missed.values()].filter(a=>!a.correct).map(a=>[a.section,a.index]):kind==="mixed"?[...shuffled(quant.map((_,i)=>["quant",i])).slice(0,8),...shuffled(verbal.map((_,i)=>["verbal",i])).slice(0,8)]:banks[kind].map((_,i)=>[kind,i]);
+ queue=shuffled(queue.filter(([section,index])=>!topic||banks[section][index][0]===topic));
+ if(kind!=="missed"){
+  if(kind!=="mixed")queue.sort((a,b)=>Number(missed.has(a.join(":")))-Number(missed.has(b.join(":"))));
+  queue=queue.slice(0,16);
+ }
+ nextQuestion();
+}
+function nextQuestion(){selected=[];checked=null;question();focusHeading()}
+function focusHeading(){app.querySelector("h1")?.focus()}
+function question(){
+ nav(mode==="missed"?"review":"home");
+ if(position===queue.length){app.innerHTML='<section class="panel"><h1 tabindex="-1">Practice complete</h1><p>You answered '+queue.length+' questions in this set.</p><div class="actions"><button class="primary" data-action="another">Start another set</button><button class="secondary" data-view="review">Review missed questions</button><button class="secondary" data-view="home">Back to study</button></div></section>';return}
+ const [section,index]=queue[position], [topic,prompt,options,answer,explanation]=banks[section][index], correct=[answer].flat();
+ const choices=options.map((option,i)=>'<button class="choice '+(checked?(correct.includes(i)?"good":selected.includes(i)?"wrong":""):"")+'" data-option="'+i+'" aria-pressed="'+selected.includes(i)+'" '+(checked?"disabled":"")+'>'+escapeHtml(option)+'</button>').join("");
+ app.innerHTML='<div class="actions"><button class="secondary" data-view="'+(mode==="missed"?"review":"home")+'">Exit practice</button><span class="muted">Question '+(position+1)+' of '+queue.length+'</span></div><section class="panel"><p class="muted">'+labels[section]+' · '+topic+'</p><h1 tabindex="-1" class="prompt">'+escapeHtml(prompt)+'</h1><div class="choices">'+(options.length?choices:'<label for="numeric">Your answer</label><input id="numeric" inputmode="decimal" value="'+escapeHtml(selected[0]??"")+'" '+(checked?"disabled":"")+'>')+'</div>'+(checked?'<div class="feedback" role="status"><strong>'+(checked.correct?"Correct":"Correct answer: "+(options.length?correct.map(i=>escapeHtml(options[i])).join(" and "):escapeHtml(answer)))+'</strong><br>'+escapeHtml(explanation)+(checked.saved?"":"<br>Browser storage is unavailable.")+'</div>':'')+'<button class="primary" data-action="'+(checked?"next":"check")+'" '+(!checked&&selected.length!==correct.length?"disabled":"")+'>'+(checked?(position+1===queue.length?"Finish set":"Next question"):"Check answer")+'</button></section>';
+}
+function review(){
+ nav("review");
+ const latest=[...new Map(history.map(a=>[a.section+":"+a.index,a])).values()].filter(a=>!a.correct).reverse();
+ app.innerHTML='<h1 tabindex="-1">Review missed questions</h1><section class="panel">'+(latest.length?'<button class="primary" data-start="missed">Retry missed questions</button>'+latest.map(a=>{const q=banks[a.section][a.index];return '<details class="row"><summary>'+escapeHtml(q[1].split("\n")[0])+'</summary><p class="prompt">'+escapeHtml(q[1])+'</p><p>'+escapeHtml(q[4])+'</p></details>'}).join(""):'<p>No missed questions to review. Complete a practice set to get started.</p><button class="primary" data-view="home">Go to study</button>')+'</section>';
+}
+function progress(){
+ nav("progress");
+ app.innerHTML='<h1 tabindex="-1">Study progress</h1>'+stats()+'<section class="panel"><h2>By section</h2>'+Object.entries(labels).map(([key,label])=>{const attempts=history.filter(a=>a.section===key); return '<div class="row"><strong>'+label+'</strong><br>'+attempts.filter(a=>a.correct).length+' correct across '+attempts.length+' attempts</div>'}).join("")+'</section>';
+}
+function writing(){
+ nav("home");
+ app.innerHTML='<section class="panel"><p class="muted">Issue prompt '+(writingIndex+1)+' of '+prompts.length+'</p><h1 tabindex="-1">Analytical Writing</h1><p class="prompt">'+prompts[writingIndex]+'</p><label for="draft"><strong>Your draft</strong></label><textarea id="draft" placeholder="Start with your position and outline the examples you’ll use.">'+escapeHtml(drafts[writingIndex]||"")+'</textarea><div class="actions"><button class="secondary" data-action="prompt">Switch prompt</button><span class="muted" id="count"></span></div><details><summary>Revision checklist</summary><ul><li>State your position early.</li><li>Support each main claim with a specific example.</li><li>Address a reasonable counterargument or exception.</li><li>Check that your conclusion follows from your reasoning.</li></ul></details></section>';
+ updateCount();
+}
+function updateCount(saved=true){const value=document.getElementById("draft").value.trim();document.getElementById("count").textContent=(value?value.split(/\s+/).length:0)+" words"+(saved?"":" · Draft could not be saved")}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");
+ if(!b)return;
+ if(b.dataset.view){({home,review,progress,writing})[b.dataset.view]();focusHeading()}
+ if(b.dataset.start)start(b.dataset.start);
+ if(b.dataset.option!==undefined){
+  const i=Number(b.dataset.option),[section,index]=queue[position];
+  selected=Array.isArray(banks[section][index][3])?(selected.includes(i)?selected.filter(v=>v!==i):selected.length<2?[...selected,i]:selected):[i];
+  document.querySelectorAll("[data-option]").forEach(option=>option.setAttribute("aria-pressed",selected.includes(Number(option.dataset.option))));
+  app.querySelector("[data-action=check]").disabled=selected.length!==[banks[section][index][3]].flat().length;
+ }
+ if(b.dataset.action==="check"){
+  const [section,index]=queue[position], q=banks[section][index], answer=[q[3]].flat();
+  if(selected.length!==answer.length)return;
+  const correct=q[2].length?answer.every(i=>selected.includes(i)):Number(selected[0])===q[3];
+  history.push({section,index,correct,at:Date.now()});checked={correct,saved:save("history",history)};question();app.querySelector("[data-action=next]").focus();
+ }
+ if(b.dataset.action==="another"){if(mode==="missed")review();else start(mode,practiceTopic)}
+ if(b.dataset.action==="next"){position++;nextQuestion()}
+ if(b.dataset.action==="prompt"){writingIndex=(writingIndex+1)%prompts.length;writing();focusHeading()}
+});
+app.addEventListener("input",e=>{
+ if(e.target.id==="draft"){drafts[writingIndex]=e.target.value;updateCount(save("drafts",drafts))}
+ if(e.target.id==="numeric"){selected=e.target.value.trim()?[e.target.value]:[];app.querySelector("[data-action=check]").disabled=!selected.length}
+});
+home();
+</script>
+<style>
+.workspace .card small{color:var(--muted);font-size:.85rem}.workspace .card{min-height:112px}.workspace h2{margin-top:28px}.hubhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hubhead h1{margin-bottom:4px}.workspace label{display:block;margin:10px 0 5px;font-weight:650}.workspace input{font:inherit;padding:9px;border:1px solid var(--line);border-radius:7px;max-width:100%;width:100%}.workspace form button{margin-top:12px}.workspace .task{display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:400}.task input{width:auto}.workspace .panel{max-width:none}.workspace .lesson{display:grid;gap:10px}.workspace .timer{font-size:3rem;font-variant-numeric:tabular-nums;font-weight:800;margin:8px 0}.workspace .answer{white-space:pre-wrap}.workspace .subgrid{grid-template-columns:repeat(2,1fr)} .workspace select{font:inherit;padding:9px 30px 9px 9px;max-width:100%;border:1px solid var(--line);border-radius:7px;color:inherit;background:inherit}.revisit ul{list-style:none;padding:0;display:grid;gap:8px}.revisit li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}@media(max-width:620px){.workspace .subgrid{grid-template-columns:1fr}}
+</style>
+<script>
+const starters=[
+ ["CompTIA A+ Core 1","A+","220-1201 · Devices, networking, hardware, cloud, and troubleshooting",["A desktop powers on but shows no display. What should you check first?","Confirm the monitor has power, is set to the correct input, and has a secure video cable. Then test with a known-good cable or display to isolate the issue."],["What does DHCP do on a typical network?","It automatically supplies IP configuration to clients, typically including an IP address, subnet mask, default gateway, and DNS servers."],["What does an address beginning with 169.254 commonly suggest on a Windows device?","Windows is using an IPv4 link-local address. If DHCP was expected, check connectivity and DHCP availability."],["What does a hypervisor do?","It creates and runs virtual machines so each can have its own guest operating system."],["What can cause a phone to charge slowly?","Check the charger and cable power ratings, device charging protocol, port condition, and signs of overheating."]],
+ ["CompTIA A+ Core 2","A+","220-1202 · Operating systems, security, software troubleshooting, and procedures",["When is Windows Safe Mode useful?","It starts Windows with a limited set of drivers and services. If a symptom disappears there, investigate components omitted by Safe Mode."],["What is least privilege?","Give users and services only the access they need to perform their tasks."],["An application crashes immediately after an update. What evidence should you gather?","Record the error, app version, and reproduction steps. Check application logs and recent changes before choosing a supported repair or rollback."],["What should a change plan include before implementation?","Document the purpose, affected systems, approvals, validation steps, and a rollback plan."],["How can you verify a backup is usable?","Perform a test restore and verify the restored data and permissions."]],
+
+ ["Cybersecurity","Cy","Security fundamentals, detection, and incident response",["What distinguishes authentication from authorization?","Authentication verifies identity. Authorization determines which resources and actions that identity can access."],["How should you verify an unexpected payment request received by email?","Contact the requester through a known, independent channel and follow your organization’s approval and reporting procedures."],["Which records help investigate a suspicious sign-in?","Check authentication logs for timestamps, results, device and location signals, and associated account changes."],["How do recovery point and recovery time objectives differ?","The recovery point objective describes acceptable data loss measured in time. The recovery time objective describes the target time to restore service."],["Why document a timeline during incident response?","A timeline helps responders coordinate, connect evidence, record decisions, and review what happened."]],
+ ["GRE Math","∑","Arithmetic, algebra, geometry, and data analysis",["When comparing expressions with a variable, why should you try different valid values?","The relationship may change with the value. Finding two valid cases with different results establishes that the relationship cannot be determined."]],
+ ["Computer Science Math","CS","Discrete math, linear algebra, calculus, and probability",["What is the difference between a permutation and a combination?","A permutation treats different orders as different outcomes. A combination counts the chosen items without regard to order."]],
+ ["Research Concepts","Rx","Study design, evidence, measurement, and causality",["How do random sampling and random assignment differ?","Random sampling selects participants from a population. Random assignment distributes participants across conditions and helps balance potential confounders."],["What is a confounder?","A variable associated with both the exposure and the outcome that can distort their estimated relationship."],["What is an operational definition?","A specification of how a concept will be measured or manipulated in a particular study."],["What can selection bias do to a study?","A systematic difference in who joins or remains in the study can distort estimates or limit generalizability."],["What helps you assess a reported effect?","Inspect the effect size, uncertainty interval, study design, and applicability to the population you care about."]],
+ ["Python","Py","Functions, collections, and testing",["What is the difference between a Python list and a tuple?","A list is mutable. A tuple has a fixed sequence of references, though a referenced object can itself be mutable."],["What does a list comprehension do?","It constructs a list from an iterable, with an optional filter such as [n*n for n in nums if n > 0]."]],
+ ["SQL","SQL","Queries, joins, and aggregation",["When do you use WHERE versus HAVING?","WHERE filters input rows before grouping. HAVING filters groups after aggregation."],["How does a LEFT JOIN handle an unmatched row?","It keeps the left row and fills columns from the right table with NULL."]],
+ ["Math","∑","Algebra, functions, and calculus",["What is the slope through (2, 3) and (6, 11)?","(11 − 3) ÷ (6 − 2) = 2."],["What is the derivative of x³ + 4x?","3x² + 4, by the power rule and linearity."]],
+ ["Statistics","σ","Probability, inference, and regression",["What does a p-value measure?","Under the null hypothesis and model assumptions, it is the probability of obtaining a test statistic at least as extreme as the observed statistic in the relevant tail or tails."],["Why can correlation fail to establish causation?","A common cause, reverse causation, or selection bias can create an association without the proposed causal effect."]],
+ ["Data Structures & Algorithms","DS","Complexity, search, and data structures",["What condition does binary search require?","The search domain must be ordered, or the decision predicate must be monotonic."],["When is a queue useful?","Use a first-in, first-out queue for tasks like breadth-first search."]],
+ ["Git","Git","Commits, branches, and collaboration",["What does git add do?","It stages selected working-tree changes in the index for the next commit."],["What does a branch identify?","A branch is a movable reference to a commit."]],
+ ["Data Visualization","DV","Charts and communicating findings",["When is a scatterplot a good choice?","When you want to examine the relationship between two quantitative variables."],["What can a truncated bar chart axis distort?","The apparent size of differences, because readers compare bar lengths from the baseline."]],
+ ["Writing","Aa","Arguments, structure, and revision",["What makes a thesis useful?","It states a clear, defensible claim and gives the reader a sense of the argument to follow."],["What is a counterargument?","A credible objection or alternative position that you address with reasoning or evidence."]]
+];
+let study;
+try{study=JSON.parse(localStorage.getItem("fieldnotes-workspace")||"null")}catch{}
+const makeSubject=([name,icon,description,...cards])=>({name,icon,description,cards,tasks:[],notes:"",reviews:0});
+study??={subjects:starters.map(makeSubject),minutes:0};
+for(const starter of starters.slice(0,6)){
+ if(!study.subjects.some(s=>s.name===starter[0]))study.subjects.push(makeSubject(starter));
+}
+const greHome=home;
+let activeSubject=0, cardIndex=0, revealed=false, deadline=0, timerHandle, deck=[];
+function persistStudy(){
+ const ok=save("workspace",study);
+ const target=document.getElementById("save-status");
+ if(target)target.textContent=ok?"":"Browser storage is unavailable.";
+}
+function quizKey(subjectName){
+ if(subjectName==="GRE Math")return "quant";
+ if(subjectName==="Computer Science Math")return "cs";
+ return Object.hasOwn(trackQuizzes,subjectName)?subjectName:null;
+}
+function quizSetup(subjectName){
+ const key=quizKey(subjectName);
+ if(!key)return "";
+ const bank=banks[key], topics=[...new Set(bank.map(q=>q[0]))].sort();
+ return '<section class="panel"><h2>Practice questions</h2><p class="muted">'+bank.length+' questions including drill variations. Each set has up to 16 questions.</p><form data-form="practice"><label for="quiz-topic">Topic</label><select id="quiz-topic" name="topic"><option value="">All topics</option>'+topics.map(topic=>'<option>'+escapeHtml(topic)+'</option>').join("")+'</select><div><button class="primary">Start practice</button></div></form></section>';
+}
+const dayMs=24*60*60*1000;
+function activityStamp(subjectName){
+ const key=quizKey(subjectName);
+ const s=study.subjects.find(subject=>subject.name===subjectName);
+ return history.reduce((latest,a)=>key&&a.section===key?Math.max(latest,a.at||0):latest,s?.lastStudied||0);
+}
+function revisitPanel(){
+ const now=Date.now();
+ const subjects=study.subjects.map((s,i)=>({s,i,at:activityStamp(s.name)}));
+ const overdue=subjects.filter(({at})=>at&&now-at>=7*dayMs).sort((a,b)=>a.at-b.at);
+ const untouched=subjects.filter(({s,at})=>!at&&!s.reviews&&!s.tasks.some(t=>t.done)&&!history.some(a=>a.section===quizKey(s.name)));
+ function rows(items,label){
+  return items.length?'<details class="revisit" '+(label==="Over a week since practice"?"open":"")+'><summary>'+label+' ('+items.length+')</summary><ul>'+items.map(({s,i,at})=>'<li><button class="secondary" data-subject="'+i+'">'+escapeHtml(s.name)+'</button> <span class="muted">'+(at?Math.floor((now-at)/dayMs)+" days ago":"No practice logged")+'</span></li>').join("")+'</ul></details>':"";
+ }
+ return '<section class="panel"><h2>Due for a revisit</h2><p class="muted">Based on quiz answers, flashcard reviews, and completed tasks in this browser.</p>'+(rows(overdue,"Over a week since practice")+rows(untouched,"Yet to start")||'<p>No subjects due for a revisit.</p>')+'</section>';
+}
+
+function hub(){
+ nav("home");
+ app.innerHTML='<div class="workspace"><section class="hero"><div class="art" aria-hidden="true"></div><div class="hero-content"><div class="eyebrow">Your study workspace</div><h1>Study Fieldnotes</h1><p>Keep your subjects, certifications, flashcards, and GRE practice in one place.</p><div class="actions"><button class="primary" data-hub="focus">Start a focus session</button><button class="secondary" data-hub="gre">GRE practice</button></div></div></section>'+revisitPanel()+'<div class="hubhead"><h2>Subjects</h2><button class="secondary" data-hub="add">Add a subject</button></div><div class="grid">'+study.subjects.map((s,i)=>'<button class="card" data-subject="'+i+'"><span class="icon" aria-hidden="true">'+escapeHtml(s.icon)+'</span><strong>'+escapeHtml(s.name)+'</strong><span>'+escapeHtml(s.description||"Open study space")+'</span><small>'+(quizKey(s.name)?banks[quizKey(s.name)].length+" questions · ":"")+s.cards.length+' flashcards · '+s.tasks.filter(t=>!t.done).length+' open tasks</small></button>').join("")+'</div><div id="add-subject"></div><p class="muted">'+study.minutes+' focus minutes logged · '+study.subjects.reduce((sum,s)=>sum+s.reviews,0)+' flashcards reviewed</p></div>';
+}
+function subject(){
+ const s=study.subjects[activeSubject], card=s.cards[deck[cardIndex]];
+ app.innerHTML='<div class="workspace"><button class="secondary" data-hub="home">All subjects</button><h1 tabindex="-1">'+escapeHtml(s.name)+'</h1>'+quizSetup(s.name)+'<div class="grid subgrid"><section class="panel"><h2>Study plan</h2>'+s.tasks.map((t,i)=>'<label class="task"><input type="checkbox" data-task="'+i+'" '+(t.done?"checked":"")+'>'+escapeHtml(t.text)+'</label>').join("")+'<form data-form="task"><label for="task-entry">New task</label><input id="task-entry" name="task" required maxlength="150" placeholder="Practice joins or review chapter 2"><button class="primary">Add task</button></form></section><section class="panel"><h2>Flashcards</h2>'+(card?'<p class="muted">Card '+(cardIndex+1)+' of '+s.cards.length+'</p><p class="prompt">'+escapeHtml(card[0])+'</p>'+(revealed?'<p class="feedback answer">'+escapeHtml(card[1])+'</p><button class="primary" data-hub="reviewed">Mark reviewed</button>':'<button class="secondary" data-hub="reveal">Show answer</button>'):'<p>Add a flashcard to start reviewing.</p>')+'<details><summary>Add a flashcard</summary><form data-form="card"><label for="front">Question</label><input id="front" name="front" required maxlength="300"><label for="back">Answer</label><input id="back" name="back" required maxlength="600"><button class="primary">Save flashcard</button></form></details></section></div><section class="panel"><label for="subject-notes"><strong>Study notes</strong></label><textarea id="subject-notes" placeholder="Save examples, questions, exam objectives, and things to revisit.">'+escapeHtml(s.notes)+'</textarea><p id="save-status" role="status"></p></section></div>';
+}
+function focusView(){
+ app.innerHTML='<div class="workspace"><button class="secondary" data-hub="home">All subjects</button><section class="panel"><h1 tabindex="-1">Focus timer</h1><p>Set a study interval. Completed minutes count toward your workspace total.</p><div class="timer" id="timer"></div><form data-form="timer"><label for="duration">Minutes</label><input id="duration" name="duration" type="number" min="1" max="180" value="25" required><div class="actions"><button class="primary">Start timer</button><button class="secondary" type="button" data-hub="cancel">Cancel timer</button></div></form><p id="timer-note" role="status"></p></section></div>';
+ updateTimer();
+}
+let duration=25, finished=false;
+function updateTimer(){
+ const remaining=deadline?Math.max(0,Math.ceil((deadline-Date.now())/1000)):0;
+ if(deadline&&!remaining){deadline=0;finished=true;study.minutes+=duration;persistStudy();clearInterval(timerHandle)}
+ const display=document.getElementById("timer");
+ if(display){
+  const seconds=deadline?remaining:finished?0:duration*60;
+  display.textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+  document.getElementById("timer-note").textContent=finished?duration+" minutes logged.":"";
+ }
+}
+home=hub;
+app.addEventListener("click",e=>{
+ const b=e.target.closest("button");
+ if(!b)return;
+ if(b.dataset.subject!==undefined){activeSubject=Number(b.dataset.subject);deck=shuffled(study.subjects[activeSubject].cards.map((_,i)=>i));cardIndex=0;revealed=false;subject();focusHeading()}
+ switch(b.dataset.hub){
+  case "home":hub();break;
+  case "gre":greHome();app.insertAdjacentHTML("afterbegin",'<button class="secondary" data-hub="home" style="margin-bottom:14px">All subjects</button>');break;
+  case "add":document.getElementById("add-subject").innerHTML='<form class="panel" data-form="subject"><label for="new-subject">Subject name</label><input id="new-subject" name="name" required maxlength="70"><button class="primary">Create subject</button><p id="save-status" role="status"></p></form>';document.getElementById("new-subject").focus();break;
+  case "reveal":revealed=true;subject();app.querySelector("[data-hub=reviewed]").focus();break;
+  case "reviewed":{const s=study.subjects[activeSubject];s.reviews++;s.lastStudied=Date.now();cardIndex++;if(cardIndex===deck.length){deck=shuffled(deck);cardIndex=0}revealed=false;subject();persistStudy();app.querySelector("[data-hub=reveal]").focus();break}
+  case "gre-math":start("quant");break;
+  case "cs-math":start("cs");break;
+  case "track-quiz":start(study.subjects[activeSubject].name);break;
+  case "focus":focusView();focusHeading();break;
+  case "cancel":deadline=0;finished=false;clearInterval(timerHandle);updateTimer();break;
+ }
+});
+app.addEventListener("submit",e=>{
+ if(!e.target.dataset.form)return;
+ e.preventDefault();
+ const form=new FormData(e.target), get=key=>String(form.get(key)||"").trim(), s=study.subjects[activeSubject];
+ switch(e.target.dataset.form){
+  case "practice":{const key=quizKey(s.name);if(key)start(key,get("topic"));return}
+  case "subject":{const name=get("name");if(!name)return;if(study.subjects.some(subject=>subject.name.toLowerCase()===name.toLowerCase())){document.getElementById("save-status").textContent="That subject already exists.";return}study.subjects.push({name,icon:name.slice(0,2),description:"",cards:[],tasks:[],notes:"",reviews:0});activeSubject=study.subjects.length-1;deck=[];cardIndex=0;revealed=false;subject();focusHeading();break}
+  case "task":{const text=get("task");if(!text)return;s.tasks.push({text,done:false});subject();document.getElementById("task-entry").focus();break}
+  case "card":{const front=get("front"),back=get("back");if(!front||!back)return;s.cards.push([front,back]);deck.push(s.cards.length-1);cardIndex=deck.length-1;revealed=false;subject();app.querySelector("[data-hub=reveal]").focus();break}
+  case "timer":{const value=Number(get("duration"));if(!Number.isInteger(value)||value<1||value>180)return;clearInterval(timerHandle);duration=value;finished=false;deadline=Date.now()+duration*60000;timerHandle=setInterval(updateTimer,250);updateTimer();return}
+ }
+ persistStudy();
+});
+app.addEventListener("change",e=>{
+ if(e.target.dataset.task!==undefined){study.subjects[activeSubject].tasks[Number(e.target.dataset.task)].done=e.target.checked;if(e.target.checked)study.subjects[activeSubject].lastStudied=Date.now();persistStudy()}
+});
+app.addEventListener("input",e=>{
+ if(e.target.id==="subject-notes"){study.subjects[activeSubject].notes=e.target.value;persistStudy()}
+});
+document.title="Study Fieldnotes";
+document.querySelector(".brand").lastChild.textContent="Study Fieldnotes";
+document.querySelector("footer").textContent="Your study data is saved in this browser.";
+hub();
+</script>
+
+<style>
+:root[data-theme=dark]{color-scheme:dark;color:#edf5ef;background:#101815;--green:#d5f6c4;--mint:#dff4be;--line:#52675a;--muted:#b6cbbd}
+[data-theme=dark] header,[data-theme=dark] .card,[data-theme=dark] .panel,[data-theme=dark] .choice,[data-theme=dark] .secondary,[data-theme=dark] input,[data-theme=dark] textarea{background:#202e27;color:#edf5ef}
+[data-theme=dark] .hero,[data-theme=dark] .mark{background:#173d32;color:#fff}
+[data-theme=dark] .icon,[data-theme=dark] .nav [aria-current=page]{color:#182c20}
+[data-theme=dark] .feedback,[data-theme=dark] .choice.good{background:#294a30;color:#effff1}
+[data-theme=dark] .choice.wrong{background:#5c312e;color:#fff1ee}
+[data-theme=dark] .choice[aria-pressed=true]:not(.good):not(.wrong){background:#385740}
+[data-theme=dark] button:focus-visible,[data-theme=dark] textarea:focus-visible,[data-theme=dark] input:focus-visible{outline-color:#dff4be}
+[data-theme=dark] a{color:#cff5b5}.theme-toggle{white-space:nowrap}.bar{flex-wrap:wrap}
+</style>
+<script>
+const preference=matchMedia("(prefers-color-scheme: dark)");
+let savedTheme;
+try{savedTheme=JSON.parse(localStorage.getItem("fieldnotes-theme")||"null")}catch{}
+const themeButton=document.querySelector(".theme-toggle");
+function applyTheme(){
+ const dark=savedTheme?savedTheme==="dark":preference.matches;
+ document.documentElement.dataset.theme=dark?"dark":"light";
+ themeButton.textContent=dark?"Light mode":"Dark mode";
+}
+themeButton.addEventListener("click",()=>{
+ savedTheme=document.documentElement.dataset.theme==="dark"?"light":"dark";
+ save("theme",savedTheme);applyTheme();
+});
+preference.addEventListener("change",applyTheme);
+applyTheme();
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
