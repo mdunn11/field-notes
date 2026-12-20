@@ -38,7 +38,7 @@ Open `index.html` in a browser. The app runs from that file with no build step, 
 
 ## Publish on GitHub Pages
 
-1. Put `index.html`, `.nojekyll`, and `README.md` at the root of your public repository.
+1. Put `index.html` and `README.md` at the root of your public repository.
 2. Open **Settings → Pages** and choose **Deploy from a branch**.
 3. Select **main** and **/(root)**, then click **Save**.
 4. Use **Visit site** on the Pages settings screen once publication finishes.
