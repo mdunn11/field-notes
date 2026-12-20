@@ -24,6 +24,12 @@ Study Fieldnotes is a browser-based study hub for GRE prep, programming, math, r
 
 Practice questions include original scenarios and generated drill variations. The GRE track links to official ETS POWERPREP tests. Both CompTIA A+ cores have their own practice spaces.
 
+## Math Teach mode
+
+Open **Teach mode** from GRE Math, General Math, or Computer Science Math. The GRE dashboard also has a **Learn GRE Math** button.
+
+There are 12 original GRE-style walkthroughs across arithmetic, algebra, geometry, and data analysis, plus four Computer Science Math walkthroughs. Pick a topic, read the question, and reveal the hint, worked steps, and answer at your own pace.
+
 ## How to study
 
 - Pick a subject and topic for a shuffled set of up to 16 questions. Check each answer for an explanation, and retry missed questions from **Review**.
@@ -38,7 +44,7 @@ Open `index.html` in a browser. The app runs from that file with no build step, 
 
 ## Publish on GitHub Pages
 
-1. Put `index.html` and `README.md` at the root of your public repository.
+1. Put `index.html`, `.nojekyll`, and `README.md` at the root of your public repository.
 2. Open **Settings → Pages** and choose **Deploy from a branch**.
 3. Select **main** and **/(root)**, then click **Save**.
 4. Use **Visit site** on the Pages settings screen once publication finishes.
@@ -46,3 +52,4 @@ Open `index.html` in a browser. The app runs from that file with no build step, 
 ## Study data
 
 Notes, drafts, progress, tasks, and preferences are stored in the visitor's browser for the current site address. They are separate for each browser and site address and do not automatically sync.
+

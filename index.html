@@ -391,7 +391,7 @@ function stats(){
 }
 function home(){
  nav("home");
- app.innerHTML='<section class="hero"><div class="art" aria-hidden="true"></div><div class="hero-content"><div class="eyebrow">GRE study desk</div><h1>Make time<br>for practice.</h1><p>Work through GRE-style questions, learn from your answers, and build a study routine.</p><button class="primary" data-start="mixed">Start mixed practice</button></div></section><h2 class="section-title">Choose a study mode</h2><div class="grid"><button class="card" data-start="quant"><span class="icon" aria-hidden="true">∑</span><strong>Quantitative</strong><span>Algebra, geometry, rates, and data</span></button><button class="card" data-start="verbal"><span class="icon" aria-hidden="true">Aa</span><strong>Verbal</strong><span>Reading, text completion, and equivalence</span></button><button class="card" data-view="writing"><span class="icon" aria-hidden="true">✎</span><strong>Analytical Writing</strong><span>Draft a response to an issue prompt</span></button></div><p><a href="https://www.ets.org/gre/test-takers/general-test/prepare/powerprep.html" target="_blank" rel="noopener">Official ETS POWERPREP tests</a></p><h2 class="section-title">Your progress</h2>'+stats();
+ app.innerHTML='<section class="hero"><div class="art" aria-hidden="true"></div><div class="hero-content"><div class="eyebrow">GRE study desk</div><h1>Make time<br>for practice.</h1><p>Work through GRE-style questions, learn from your answers, and build a study routine.</p><div class="actions"><button class="primary" data-start="mixed">Start mixed practice</button><button class="secondary" data-teach="quant">Learn GRE Math</button></div></div></section><h2 class="section-title">Choose a study mode</h2><div class="grid"><button class="card" data-start="quant"><span class="icon" aria-hidden="true">∑</span><strong>Quantitative</strong><span>Algebra, geometry, rates, and data</span></button><button class="card" data-start="verbal"><span class="icon" aria-hidden="true">Aa</span><strong>Verbal</strong><span>Reading, text completion, and equivalence</span></button><button class="card" data-view="writing"><span class="icon" aria-hidden="true">✎</span><strong>Analytical Writing</strong><span>Draft a response to an issue prompt</span></button></div><p><a href="https://www.ets.org/gre/test-takers/general-test/prepare/powerprep.html" target="_blank" rel="noopener">Official ETS POWERPREP tests</a></p><h2 class="section-title">Your progress</h2>'+stats();
 }
 function start(kind,topic=""){
  mode=kind;position=0;practiceTopic=topic;
@@ -456,7 +456,7 @@ app.addEventListener("input",e=>{
 home();
 </script>
 <style>
-.workspace .card small{color:var(--muted);font-size:.85rem}.workspace .card{min-height:112px}.workspace h2{margin-top:28px}.hubhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hubhead h1{margin-bottom:4px}.workspace label{display:block;margin:10px 0 5px;font-weight:650}.workspace input{font:inherit;padding:9px;border:1px solid var(--line);border-radius:7px;max-width:100%;width:100%}.workspace form button{margin-top:12px}.workspace .task{display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:400}.task input{width:auto}.workspace .panel{max-width:none}.workspace .lesson{display:grid;gap:10px}.workspace .timer{font-size:3rem;font-variant-numeric:tabular-nums;font-weight:800;margin:8px 0}.workspace .answer{white-space:pre-wrap}.workspace .subgrid{grid-template-columns:repeat(2,1fr)} .workspace select{font:inherit;padding:9px 30px 9px 9px;max-width:100%;border:1px solid var(--line);border-radius:7px;color:inherit;background:inherit}.revisit ul{list-style:none;padding:0;display:grid;gap:8px}.revisit li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}@media(max-width:620px){.workspace .subgrid{grid-template-columns:1fr}}
+.workspace .card small{color:var(--muted);font-size:.85rem}.workspace .card{min-height:112px}.workspace h2{margin-top:28px}.hubhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hubhead h1{margin-bottom:4px}.workspace label{display:block;margin:10px 0 5px;font-weight:650}.workspace input{font:inherit;padding:9px;border:1px solid var(--line);border-radius:7px;max-width:100%;width:100%}.workspace form button{margin-top:12px}.workspace .task{display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:400}.task input{width:auto}.workspace .panel{max-width:none}.workspace .lesson{display:grid;gap:10px}.workspace .timer{font-size:3rem;font-variant-numeric:tabular-nums;font-weight:800;margin:8px 0}.workspace .answer{white-space:pre-wrap}.workspace .subgrid{grid-template-columns:repeat(2,1fr)} .teach-steps{line-height:1.65;padding-left:1.5rem}.teach-steps li{margin-bottom:.65rem}.workspace select{font:inherit;padding:9px 30px 9px 9px;max-width:100%;border:1px solid var(--line);border-radius:7px;color:inherit;background:inherit}.revisit ul{list-style:none;padding:0;display:grid;gap:8px}.revisit li{display:flex;align-items:center;gap:10px;flex-wrap:wrap}@media(max-width:620px){.workspace .subgrid{grid-template-columns:1fr}}
 </style>
 <script>
 const starters=[
@@ -483,6 +483,259 @@ study??={subjects:starters.map(makeSubject),minutes:0};
 for(const starter of starters.slice(0,6)){
  if(!study.subjects.some(s=>s.name===starter[0]))study.subjects.push(makeSubject(starter));
 }
+const workedLessons={
+ "quant": [
+  [
+   "Arithmetic",
+   "Successive percent changes",
+   "An $80 jacket rises in price by 25%. The new price is then discounted by 20%. What is the final price?",
+   "The discount applies to the increased price.",
+   [
+    "Convert the 25% increase to a multiplier: 1 + 0.25 = 1.25.",
+    "Find the increased price: $80 × 1.25 = $100.",
+    "A 20% discount leaves 80% of $100: $100 × 0.80 = $80."
+   ],
+   "$80",
+   "For successive changes, multiply the factors. Here 1.25 × 0.80 = 1."
+  ],
+  [
+   "Arithmetic",
+   "Ratios",
+   "A drink mixes concentrate and water in a 2:7 ratio. How many ounces of water are in 45 ounces of the drink?",
+   "Start by finding the total number of equal parts.",
+   [
+    "Add 2 parts concentrate and 7 parts water to get 9 total parts.",
+    "Divide 45 ounces by 9 to find that one part is 5 ounces.",
+    "Water makes up 7 parts, so 7 × 5 = 35 ounces."
+   ],
+   "35 ounces",
+   "Check the other ingredient: 2 × 5 = 10 ounces. Together they make 45."
+  ],
+  [
+   "Arithmetic",
+   "Work rates",
+   "One pump drains a tank in 6 hours. A second drains it in 3 hours. How long do they take together at constant rates?",
+   "Translate both times into fractions of a tank drained per hour.",
+   [
+    "The first pump drains 1/6 tank per hour and the second drains 1/3.",
+    "Add their rates: 1/6 + 2/6 = 1/2 tank per hour.",
+    "Divide 1 tank by 1/2 tank per hour. The time is 2 hours."
+   ],
+   "2 hours",
+   "The combined time should be shorter than either pump’s solo time."
+  ],
+  [
+   "Algebra",
+   "Translate a word problem",
+   "A museum sells 22 tickets for $154. Adult tickets cost $9 and student tickets cost $5. How many adult tickets were sold?",
+   "If a is the adult count, express the student count using a.",
+   [
+    "There are 22 tickets in all, so the student count is 22 − a.",
+    "Write the revenue equation: 9a + 5(22 − a) = 154.",
+    "Distribute: 9a + 110 − 5a = 154. Subtract 110 to get 4a = 44, then divide by 4."
+   ],
+   "11 adult tickets",
+   "Check the revenue: 11 × $9 + 11 × $5 = $154."
+  ],
+  [
+   "Algebra",
+   "Negative inequalities",
+   "Which values satisfy −3x + 5 > 17?",
+   "Watch what happens to the inequality when you divide by −3.",
+   [
+    "Subtract 5 from both sides: −3x > 12.",
+    "Divide by −3 and reverse the inequality: x < −4.",
+    "Try x = −5. The left side gives 20, which is greater than 17."
+   ],
+   "x < −4",
+   "The boundary x = −4 gives exactly 17, so the strict inequality excludes it."
+  ],
+  [
+   "Algebra",
+   "Quantitative comparison",
+   "0 < x < 2.\nQuantity A: x²\nQuantity B: x\nWhich quantity is greater, are they equal, or is the relationship undetermined?",
+   "Try one permitted value below 1 and another above 1.",
+   [
+    "At x = 1/2, A = 1/4 and B = 1/2. B is greater.",
+    "At x = 3/2, A = 9/4 and B = 3/2. A is greater.",
+    "Both values satisfy the given range. Since they lead to different comparisons, the range does not settle the relationship."
+   ],
+   "The relationship cannot be determined.",
+   "Two valid cases that give different comparisons settle this type of question."
+  ],
+  [
+   "Geometry",
+   "Similar triangles",
+   "A 6-foot pole casts a 4-foot shadow. At the same time, a tree casts a 14-foot shadow on level ground. How tall is the tree?",
+   "The same sunlight angle makes the two right triangles similar.",
+   [
+    "Match each object's height with its shadow.",
+    "Set equal height-to-shadow ratios: 6/4 = h/14.",
+    "Multiply both sides by 14: h = 14 × 6/4 = 21."
+   ],
+   "21 feet",
+   "Keep the same order of corresponding sides in both ratios."
+  ],
+  [
+   "Geometry",
+   "Area between shapes",
+   "A circle of radius 5 is inscribed in a square. What area is inside the square and outside the circle?",
+   "The circle's diameter is the side length of the square.",
+   [
+    "Double the radius to get the diameter and square side length: 10.",
+    "Find the areas: the square is 10² = 100 and the circle is π × 5² = 25π.",
+    "Subtract the circular area from the square area."
+   ],
+   "100 − 25π square units",
+   "Label the diameter and radius before deciding which one belongs in each formula."
+  ],
+  [
+   "Geometry",
+   "Distance on a coordinate plane",
+   "What is the distance between (−2, 1) and (4, 9)?",
+   "Treat the horizontal and vertical changes as legs of a right triangle.",
+   [
+    "The horizontal change is 4 − (−2) = 6.",
+    "The vertical change is 9 − 1 = 8.",
+    "Use the Pythagorean theorem: √(6² + 8²) = √100 = 10."
+   ],
+   "10 units",
+   "Subtract matching coordinates before squaring the differences."
+  ],
+  [
+   "Data analysis",
+   "Weighted mean",
+   "A group of 10 students averages 90 and a group of 30 averages 70. What is the average for all 40 students?",
+   "Recover the total points for each group.",
+   [
+    "The first group earned 10 × 90 = 900 points.",
+    "The second group earned 30 × 70 = 2,100 points.",
+    "Divide all 3,000 points by all 40 students to get 75."
+   ],
+   "75",
+   "The larger group has the lower average, so the overall answer should be closer to 70."
+  ],
+  [
+   "Data analysis",
+   "Probability of at least one",
+   "A fair die is rolled twice. What is the probability of at least one six?",
+   "Find the probability of zero sixes first.",
+   [
+    "The probability of missing a six on one roll is 5/6.",
+    "Independent rolls give (5/6) × (5/6) = 25/36 for missing both times.",
+    "Take the complement: 1 − 25/36 = 11/36."
+   ],
+   "11/36",
+   "The complement covers exactly one six and exactly two sixes without counting them separately."
+  ],
+  [
+   "Data analysis",
+   "Percentage points",
+   "Course A: 36 of 45 students passed.\nCourse B: 42 of 60 students passed.\nBy how many percentage points does A’s pass rate exceed B’s?",
+   "Divide each pass count by its own course enrollment.",
+   [
+    "Course A’s rate is 36 ÷ 45 = 0.80, or 80%.",
+    "Course B’s rate is 42 ÷ 60 = 0.70, or 70%.",
+    "Subtract the rates: 80% − 70% = 10 percentage points."
+   ],
+   "10 percentage points",
+   "Course B has a larger count of students who passed. Course A has the larger share."
+  ]
+ ],
+ "cs": [
+  [
+   "Discrete math",
+   "Recursion trees",
+   "T(n) = 2T(n/2) + n for powers of two, with T(1) = 1. What is its asymptotic growth?",
+   "Find the combined cost on a whole level.",
+   [
+    "The root costs n. The next level has two calls of size n/2, costing n together.",
+    "Level k has 2ᵏ calls, each costing n/2ᵏ. That level also costs n.",
+    "Halving to 1 takes log₂ n levels. The leaf costs add Θ(n), so total growth is Θ(n log n)."
+   ],
+   "Θ(n log n)",
+   "Calculate work per level before multiplying by the number of levels."
+  ],
+  [
+   "Linear algebra",
+   "Matrix–vector multiplication",
+   "A matrix has rows (2, 3) and (−1, 4). Multiply it by the column vector (5, 2).",
+   "Take a dot product for each row.",
+   [
+    "First row: multiply matching entries to get 2 × 5 and 3 × 2.",
+    "Add those products to get the first component, 16.",
+    "Second row: (−1) × 5 + 4 × 2 = 3."
+   ],
+   "(16, 3)",
+   "The result has one component for each matrix row."
+  ],
+  [
+   "Combinatorics",
+   "Count unique links",
+   "Eight computers can connect directly in pairs. How many different undirected links are possible?",
+   "A link from A to B is the same link as B to A.",
+   [
+    "Choose the first endpoint in 8 ways.",
+    "Choose the second endpoint in 7 ways. This gives 8 × 7 = 56 ordered pairs.",
+    "Each real link is counted twice, so divide 56 by 2."
+   ],
+   "28 links",
+   "Ask whether order matters before choosing a counting method."
+  ],
+  [
+   "Calculus",
+   "Tangent slope",
+   "For f(x) = 3x² − 4x + 7, find the slope of its tangent at x = 2.",
+   "Differentiate before substituting x = 2.",
+   [
+    "The power rule turns 3x² into 6x.",
+    "The linear term contributes −4 and the constant contributes zero. Thus f′(x) = 6x − 4.",
+    "Evaluate the derivative at x = 2: 6 × 2 − 4 = 8."
+   ],
+   "8",
+   "The function value gives height. The derivative value gives slope."
+  ]
+ ]
+};
+let teachBank, teachTopic, teachIndex, shownSteps;
+function renderTeach(){
+ nav("home");
+ const lessons=workedLessons[teachBank];
+ const topics=[...new Set(lessons.map(lesson=>lesson[0]))];
+ const queue=lessons.filter(lesson=>!teachTopic||lesson[0]===teachTopic);
+ const [category,title,prompt,hint,steps,answer,check]=queue[teachIndex];
+ const done=shownSteps===steps.length+2;
+ const guidance=shownSteps?'<p class="feedback"><strong>Hint</strong><br>'+escapeHtml(hint)+'</p>':"";
+ const solution=shownSteps>1?'<ol class="teach-steps">'+steps.slice(0,shownSteps-1).map(step=>'<li>'+escapeHtml(step)+'</li>').join("")+'</ol>':"";
+ const result=done?'<p class="feedback"><strong>Answer · '+escapeHtml(answer)+'</strong><br>'+escapeHtml(check)+'</p>':"";
+ const nextLabel=shownSteps===0?"Show a hint":shownSteps===steps.length+1?"Reveal answer":"Show step "+shownSteps;
+ app.innerHTML='<div class="workspace"><button class="secondary" data-view="home">All subjects</button><section class="panel"><h1 tabindex="-1">'+(teachBank==="cs"?"Computer Science Math":"GRE Math")+' · Teach mode</h1><label for="teach-topic">Topic</label><select id="teach-topic"><option value="">All topics</option>'+topics.map(topic=>'<option '+(topic===teachTopic?"selected":"")+'>'+escapeHtml(topic)+'</option>').join("")+'</select><p class="muted">'+escapeHtml(category)+' · Example '+(teachIndex+1)+' of '+queue.length+'</p><h2>'+escapeHtml(title)+'</h2><p class="prompt">'+escapeHtml(prompt)+'</p><div id="teach-guidance">'+guidance+solution+result+'</div><div class="actions">'+(done?"":'<button class="primary" data-teach="step">'+nextLabel+'</button>')+(queue.length>1?'<button class="secondary" data-teach="next">'+(teachIndex+1===queue.length?"Return to first example":"Next example")+'</button>':"")+'</div></section></div>';
+}
+app.addEventListener("click",event=>{
+ const action=event.target.closest("button")?.dataset.teach;
+ if(action==="quant"||action==="cs"){
+  teachBank=action;teachTopic="";teachIndex=0;shownSteps=0;
+  renderTeach();focusHeading();
+ }
+ if(action==="next"){
+  const count=workedLessons[teachBank].filter(lesson=>!teachTopic||lesson[0]===teachTopic).length;
+  teachIndex=(teachIndex+1)%count;shownSteps=0;
+  renderTeach();focusHeading();
+ }
+ if(action==="step"){
+  shownSteps++;
+  renderTeach();
+  const newest=app.querySelector("#teach-guidance")?.lastElementChild;
+  const target=newest?.tagName==="OL"?newest.lastElementChild:newest;
+  if(target){target.tabIndex=-1;target.focus()}
+ }
+});
+app.addEventListener("change",event=>{
+ if(event.target.id!=="teach-topic")return;
+ teachTopic=event.target.value;teachIndex=0;shownSteps=0;
+ renderTeach();app.querySelector("#teach-topic")?.focus();
+});
+
 const greHome=home;
 let activeSubject=0, cardIndex=0, revealed=false, deadline=0, timerHandle, deck=[];
 function persistStudy(){
@@ -498,8 +751,10 @@ function quizKey(subjectName){
 function quizSetup(subjectName){
  const key=quizKey(subjectName);
  if(!key)return "";
+ const teachKey=key==="cs"?"cs":key==="quant"||key==="Math"?"quant":null;
+ const teachButton=teachKey?'<button class="secondary" type="button" data-teach="'+teachKey+'">Teach mode</button>':"";
  const bank=banks[key], topics=[...new Set(bank.map(q=>q[0]))].sort();
- return '<section class="panel"><h2>Practice questions</h2><p class="muted">'+bank.length+' questions including drill variations. Each set has up to 16 questions.</p><form data-form="practice"><label for="quiz-topic">Topic</label><select id="quiz-topic" name="topic"><option value="">All topics</option>'+topics.map(topic=>'<option>'+escapeHtml(topic)+'</option>').join("")+'</select><div><button class="primary">Start practice</button></div></form></section>';
+ return '<section class="panel"><h2>Practice questions</h2><p class="muted">'+bank.length+' questions including drill variations. Each set has up to 16 questions.</p><form data-form="practice"><label for="quiz-topic">Topic</label><select id="quiz-topic" name="topic"><option value="">All topics</option>'+topics.map(topic=>'<option>'+escapeHtml(topic)+'</option>').join("")+'</select><div class="actions"><button class="primary">Start practice</button>'+teachButton+'</div></form></section>';
 }
 const dayMs=24*60*60*1000;
 function activityStamp(subjectName){
@@ -615,6 +870,7 @@ applyTheme();
 
 </body>
 </html>
+
 
 
 
