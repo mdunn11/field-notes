@@ -775,7 +775,7 @@ function revisitPanel(){
 
 function hub(){
  nav("home");
- app.innerHTML='<div class="workspace"><section class="hero"><div class="art" aria-hidden="true"></div><div class="hero-content"><div class="eyebrow">Your study workspace</div><h1>Study Fieldnotes</h1><p>Keep your subjects, certifications, flashcards, and GRE practice in one place.</p><div class="actions"><button class="primary" data-hub="focus">Start a focus session</button><button class="secondary" data-hub="gre">GRE practice</button></div></div></section>'+revisitPanel()+'<div class="hubhead"><h2>Subjects</h2><button class="secondary" data-hub="add">Add a subject</button></div><div class="grid">'+study.subjects.map((s,i)=>'<button class="card" data-subject="'+i+'"><span class="icon" aria-hidden="true">'+escapeHtml(s.icon)+'</span><strong>'+escapeHtml(s.name)+'</strong><span>'+escapeHtml(s.description||"Open study space")+'</span><small>'+(quizKey(s.name)?banks[quizKey(s.name)].length+" questions · ":"")+s.cards.length+' flashcards · '+s.tasks.filter(t=>!t.done).length+' open tasks</small></button>').join("")+'</div><div id="add-subject"></div><p class="muted">'+study.minutes+' focus minutes logged · '+study.subjects.reduce((sum,s)=>sum+s.reviews,0)+' flashcards reviewed</p></div>';
+ app.innerHTML='<div class="workspace"><section class="hero"><div class="art" aria-hidden="true"></div><div class="hero-content"><div class="eyebrow">Your study workspace</div><h1>Study Fieldnotes</h1><p>Keep your subjects, certifications, flashcards, and GRE practice in one place.</p><div class="actions"><button class="primary" data-hub="focus">Start a focus session</button><button class="secondary" data-hub="gre">GRE practice</button><button class="secondary" data-teach="quant">Math Teach mode</button></div></div></section>'+revisitPanel()+'<div class="hubhead"><h2>Subjects</h2><button class="secondary" data-hub="add">Add a subject</button></div><div class="grid">'+study.subjects.map((s,i)=>'<button class="card" data-subject="'+i+'"><span class="icon" aria-hidden="true">'+escapeHtml(s.icon)+'</span><strong>'+escapeHtml(s.name)+'</strong><span>'+escapeHtml(s.description||"Open study space")+'</span><small>'+(quizKey(s.name)?banks[quizKey(s.name)].length+" questions · ":"")+s.cards.length+' flashcards · '+s.tasks.filter(t=>!t.done).length+' open tasks</small></button>').join("")+'</div><div id="add-subject"></div><p class="muted">'+study.minutes+' focus minutes logged · '+study.subjects.reduce((sum,s)=>sum+s.reviews,0)+' flashcards reviewed</p></div>';
 }
 function subject(){
  const s=study.subjects[activeSubject], card=s.cards[deck[cardIndex]];
@@ -870,6 +870,7 @@ applyTheme();
 
 </body>
 </html>
+
 
 
 
